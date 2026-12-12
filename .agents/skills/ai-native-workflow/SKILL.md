@@ -36,7 +36,7 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
     | Skill authoring                    | `skill-creator`         |
     | How to work with AI here           | this skill              |
 
-3. **Explore.** Separate known from unknown; gather evidence the leaf skill's way. A missing primary input is a question to the user, not a gap in Phase 4.
+3. **Explore.** Separate known from unknown; gather evidence the leaf skill's way. A missing primary input is a ❓ question to the user, not a Phase 4 gap.
 4. **Plan + Confidence.** Emit the block, then stop:
 
     ```
@@ -52,8 +52,8 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 
 5. **Human gate.** Approve → step 6; reject → Phase 3 with the stated gap, never the same plan reworded. Headless, CI or subagent runs with no human: auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval.
 6. **Apply** per the leaf skill; re-check every loaded Critical block.
-7. **Verify.** Run `npm run lint` and `npx playwright test <affected files>`; for generated artifacts walk the `common-tasks` verification checklist. Red → load `debugging`. Results: ✅ ❌ ⏭.
-8. **📦 Report** files changed, line counts, lint status; 🚦 ask before committing.
+7. **Verify.** Run `npm run lint` and `npx playwright test <affected files>`; for generated artifacts walk the `common-tasks` verification checklist. Red → load `debugging`. Results: ✅ ❌ ⏭️.
+8. **📦 Report** files changed, lint and test status; 🚦 ask before committing.
 
 ## References
 

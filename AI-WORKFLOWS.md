@@ -42,7 +42,7 @@ Every non-trivial task runs through these 8 phases in order. Owned by `ai-native
 | 5   | Human gate        | Wait for approve / modify / reject. Reject → back to P3 with the stated gap.        | No code before approval.                                               |
 | 6   | Apply             | Make the edits per the leaf skill's rules; re-check every loaded Critical block.    | —                                                                      |
 | 7   | Verify            | Lint + run the affected tests. Red → load `debugging`.                              | Never suppress failures or bump timeouts.                              |
-| 8   | Report + commit   | List files changed, line counts, lint status. **Ask before committing.**            | Commit only on request.                                                |
+| 8   | Report + commit   | List files changed, lint and test status. **Ask before committing.**                | Commit only on request.                                                |
 
 **Trivial work** (one-line fix, typo, single import) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
 

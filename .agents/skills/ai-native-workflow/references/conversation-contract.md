@@ -38,7 +38,7 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 
 ## Reply markers
 
-Each block of a chat reply leads with one marker, so the human finds it at a glance. This table is the only legend.
+Each block of a kind below leads with its marker, so the human finds it at a glance; other prose carries none. This table is the only legend.
 
 | Marker      | Reply block                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------- |
@@ -47,12 +47,12 @@ Each block of a chat reply leads with one marker, so the human finds it at a gla
 | 🚦          | Gate: any other go or no-go (commit, push, quarantine, a review verdict)                       |
 | ⛔          | Refused or blocked: a Constitution conflict, `playwright-cli` unavailable, missing env or data |
 | 🔴 🟠 🟡 🟢 | Note by severity: must-fix, should-fix, minor, no action needed                                |
-| ✅ ❌ ⏭    | Verify result: pass, fail, skipped or quarantined                                              |
-| 📦          | Final report: files changed, lint status, test counts                                          |
+| ✅ ❌ ⏭️    | Verify result: pass, fail, skipped, not run or quarantined                                     |
+| 📦          | Final report: files changed, lint and test status                                              |
 
 - Chat replies and review reports only: never in code, test titles, commit messages or PR descriptions.
 - The marker leads the line or heading, one per line; no decorative emoji anywhere else.
 - A 📋 proposal ends the reply: no 🚦 after it.
-- A verify block marks each result line with ✅ ❌ or ⏭, not its heading.
+- A verify block marks each result line with ✅ ❌ or ⏭️, not its heading.
 - No ⚠ marker: a warning is a 🔴 or 🟠 note.
-- The ✅ ❌ ➖ verdicts of the `pr-reviewer` checklist are cell values, not markers.
+- The ✅ ❌ ➖ verdicts of the `pr-reviewer` checklist are cell values and counts, not markers.
