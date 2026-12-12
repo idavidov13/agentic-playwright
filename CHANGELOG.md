@@ -4,6 +4,16 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
+## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
+
+### Rules layer
+
+- **The skipped marker is `⏭️`, not `⏭`.** The bare character (U+23ED) defaults to a narrow text glyph in most terminals, Claude Code's included, so it rendered monochrome beside the colour ✅ ❌. The emoji variation selector (U+FE0F) makes it render as an emoji. The legend, Phase 7 of `ai-native-workflow`, the `pr-reviewer` report template, `references/reporting.md` and the Copilot review prompt changed together.
+- **Only the block kinds in the legend carry a marker; other prose carries none.** The legend's intro said "each block of a chat reply", which invited a marker on every paragraph.
+- **Phase 3 asks under ❓**, so a missing primary input is marked before the contract is opened.
+- **The 📦 final report names files changed, lint and test status**, not line counts. Phase 8 of `ai-native-workflow`, the legend and the `AI-WORKFLOWS.md` spine now match `AGENTS.md` "Before you report done".
+- The ✅ ❌ ⏭️ verify result also covers "not run", and the ✅ ❌ ➖ verdicts of the `pr-reviewer` checklist are cell values and counts (the `N ✅ / M ❌ / K ➖` summary line), not markers.
+
 ## v2.0.6 -- Reply Markers for Agent Chat Replies -- 2026-12-12
 
 ### Rules layer

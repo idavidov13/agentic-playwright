@@ -24,11 +24,11 @@
 
 ## Verification
 
-- <✅/❌/⏭> ESLint: <pass / fail + summary>
-- <✅/❌/⏭> Prettier: <pass / fail>
-- <✅/❌/⏭> tsc (changed files only): <clean / errors — and note any pre-existing repo-wide errors ignored>
-- <✅/❌/⏭> Tests: <ran & result / "could not run — missing env tokens; run manually before merge">
-- <✅/❌/⏭> Constitution checklist: <N ✅ / M ❌ / K ➖ — every ❌ is listed above at its tier; note any item that couldn't be evaluated>
+- <✅/❌/⏭️> ESLint: <pass / fail + summary>
+- <✅/❌/⏭️> Prettier: <pass / fail>
+- <✅/❌/⏭️> tsc (changed files only): <clean / errors — and note any pre-existing repo-wide errors ignored>
+- <✅/❌/⏭️> Tests: <ran & result / "could not run — missing env tokens; run manually before merge">
+- <✅/❌/⏭️> Constitution checklist: <N ✅ / M ❌ / K ➖ — every ❌ is listed above at its tier; note any item that couldn't be evaluated>
 
 ## 🚦 Verdict
 
