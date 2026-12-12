@@ -4,7 +4,7 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
-## Unreleased
+## v2.0.6 -- Reply Markers for Agent Chat Replies -- 2026-12-12
 
 ### Rules layer
 
