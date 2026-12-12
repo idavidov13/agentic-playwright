@@ -1,6 +1,6 @@
 # Conversation contract
 
-What the human and the agent owe each other at Phases 3 and 5 of `ai-native-workflow`.
+What the human and the agent owe each other at Phases 3 and 5 of `ai-native-workflow`, and how each reply is marked.
 
 ## Primary inputs per intent
 
@@ -35,3 +35,24 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 
 - Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the eight phases even after "just do it".
 - The file is opened and the defect confirmed before the edit; a premise that fails leaves direct mode (report, then ask).
+
+## Reply markers
+
+Each block of a chat reply leads with one marker, so the human finds it at a glance. This table is the only legend.
+
+| Marker      | Reply block                                                                                    |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| ❓          | Question: input is needed from the human and work is blocked on it                             |
+| 📋          | Proposal: the Phase 4 block, which is also its approval gate                                   |
+| 🚦          | Gate: any other go or no-go (commit, push, quarantine, a review verdict)                       |
+| ⛔          | Refused or blocked: a Constitution conflict, `playwright-cli` unavailable, missing env or data |
+| 🔴 🟠 🟡 🟢 | Note by severity: must-fix, should-fix, minor, no action needed                                |
+| ✅ ❌ ⏭    | Verify result: pass, fail, skipped or quarantined                                              |
+| 📦          | Final report: files changed, lint status, test counts                                          |
+
+- Chat replies and review reports only: never in code, test titles, commit messages or PR descriptions.
+- The marker leads the line or heading, one per line; no decorative emoji anywhere else.
+- A 📋 proposal ends the reply: no 🚦 after it.
+- A verify block marks each result line with ✅ ❌ or ⏭, not its heading.
+- No ⚠ marker: a warning is a 🔴 or 🟠 note.
+- The ✅ ❌ ➖ verdicts of the `pr-reviewer` checklist are cell values, not markers.

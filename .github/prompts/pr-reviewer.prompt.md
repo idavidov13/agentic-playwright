@@ -132,7 +132,7 @@ Then read `.agents/skills/pr-reviewer/references/constitution-checklist.md` and 
 
 ### Phase 7 — Report
 
-Use `.agents/skills/pr-reviewer/assets/report-template.md`. Tiered (🔴/🟠/🟡) + ✅ Good + verdict + **confidence score with rationale** + open-questions-for-author. Every Phase-6 ❌ appears.
+Use `.agents/skills/pr-reviewer/assets/report-template.md`. Tiered (🔴/🟠/🟡) + 🟢 Good + verification (each line ✅/❌/⏭) + 🚦 verdict + **confidence score with rationale** + ❓ open-questions-for-author. Every Phase-6 ❌ appears.
 **Default: report in chat.** Post to the GitHub PR only when asked: `gh pr view <branch> --json number`, then summary (`gh pr review <number> --comment --body-file <report.md>`) or inline via `gh api repos/{owner}/{repo}/pulls/<number>/reviews` with `commit_id=$(git rev-parse HEAD)`. NEVER `--approve`/`--request-changes` — `--comment` only.
 **Stop here.** Do not modify any file.
 
