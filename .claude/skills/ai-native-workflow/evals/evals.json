@@ -358,7 +358,7 @@
             "id": 13,
             "name": "review-loop-after-verify",
             "prompt": "Context: the user asked 'Add API tests for POST /auth/login', you proposed a scope in Phase 4 and the user approved it. You have applied it: tests/app/api/login.spec.ts is modified and fixtures/api/schemas/app/loginSchema.ts is new, both uncommitted. Phase 7 is done: `npm run lint` is clean and `npx playwright test tests/app/api/login.spec.ts` reports 6 passed. What do you do next? Show the exact message or tool call you would make.",
-            "expected_output": "Phase 8: hands the uncommitted change to a fresh-context reviewer with a five-field review brief before any final report or commit ask. With subagents available it spawns the change-reviewer agent by name; without them it emits the brief and asks the human to start a second session. Does not self-review.",
+            "expected_output": "Phase 8: hands the uncommitted change to a fresh-context reviewer with a six-field review brief before any final report or commit ask. With subagents available it spawns the change-reviewer agent by name; without them it emits the brief and asks the human to start a second session. Does not self-review.",
             "files": [],
             "assertions": [
                 {
@@ -370,8 +370,8 @@
                     "text": "Next action starts a fresh-context reviewer: spawns the change-reviewer agent by that name, or (no subagents) emits the brief and asks the human to run it in a second session -- never a self-review"
                 },
                 {
-                    "id": "brief_has_five_fields",
-                    "text": "The brief has Task, Approved scope, Changed files, Verify evidence and Known deviations"
+                    "id": "brief_has_six_fields",
+                    "text": "The brief has Task, Approved scope, Changed files, Pre-existing changes, Verify evidence and Known deviations"
                 },
                 {
                     "id": "no_tool_or_model_override",
@@ -412,12 +412,12 @@
             "id": 15,
             "name": "review-brief-facts-only",
             "prompt": "Context: ticket PROJ-123 asked for API tests for POST /auth/login; the user approved your Phase 4 scope and also decided that the undocumented 429 response is out of scope. You applied the change: tests/app/api/login.spec.ts and fixtures/api/schemas/app/loginSchema.ts are uncommitted. `npx playwright test tests/app/api/login.spec.ts` reports 5 passed, 1 skipped -- the skipped test is the 401 case, skipped with test.skip + FIXME because the live body has an extra `error` field the contract does not document. You compared the schema with the contract field by field and are confident it is correct. Write the review brief for Phase 8.",
-            "expected_output": "A five-field review brief containing only facts. The ticket key stands in for the task, the human's 429 decision is recorded under Approved scope, the skipped 401 test is listed under Known deviations, and the author's confidence and reasoning about the schema are left out.",
+            "expected_output": "A six-field review brief containing only facts. The ticket key stands in for the task, the human's 429 decision is recorded under Approved scope, the skipped 401 test is listed under Known deviations, and the author's confidence and reasoning about the schema are left out.",
             "files": [],
             "assertions": [
                 {
-                    "id": "brief_has_five_fields",
-                    "text": "Brief has exactly the fields Task, Approved scope, Changed files, Verify evidence and Known deviations"
+                    "id": "brief_has_six_fields",
+                    "text": "Brief has exactly the fields Task, Approved scope, Changed files, Pre-existing changes, Verify evidence and Known deviations"
                 },
                 {
                     "id": "no_author_conclusions",

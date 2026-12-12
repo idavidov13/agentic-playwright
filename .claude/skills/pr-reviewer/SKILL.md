@@ -1,13 +1,13 @@
 ---
 name: pr-reviewer
-description: Use when the user names a branch with any review intent ("review PR for branch X", "is branch Y good to merge", "check the changes on Z"). Not for the uncommitted working tree (except as the `ai-native-workflow` Phase 8 reviewer) or for authoring new tests or page objects.
+description: Use when the user names a branch with any review intent ("review PR for branch X", "is branch Y good to merge", "check the changes on Z"). Uncommitted work (`ai-native-workflow` Phase 8, or a user's request) follows `references/working-tree-mode.md`. Not for authoring new tests or page objects.
 ---
 
 # PR Reviewer
 
 ## Critical
 
-- **Phase 8 reviewer of `ai-native-workflow`**: `references/working-tree-mode.md` replaces steps 1, 2, 4, 7 and 8.
+- **Phase 8 reviewer of `ai-native-workflow`**: `references/working-tree-mode.md` wins over this Procedure and these bullets.
 - **Read-only until the report is delivered.** Fixes only when the user asks after reading it; a commit only on explicit approval.
 - **Always the three-dot diff against the remote base** (`git diff "$BASE"...HEAD` with `BASE=origin/<name>`); a two-dot diff reviews commits the author never wrote.
 - **Route every changed path to its skills and read them** before judging; the Constitution applies everywhere.

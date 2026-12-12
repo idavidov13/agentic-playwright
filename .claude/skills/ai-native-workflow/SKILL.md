@@ -19,22 +19,22 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 1. **Classify** as codegen, edit, refactor, debug, explore or config.
 2. **Route** with the table; the leaf skill chains onward through its own `see` pointers. No match → ask.
 
-    | Intent                             | First skill             |
-    | ---------------------------------- | ----------------------- |
-    | Endpoint tests                     | `api-testing`           |
-    | Page object, component             | `page-objects`          |
-    | Prompt template, "how do I add Y?" | `common-tasks`          |
-    | Failing or flaky test              | `debugging`             |
-    | Enum member or static value change | `refactor-values`       |
-    | Factory                            | `data-strategy`         |
-    | Helper, helper fixture             | `helpers` or `fixtures` |
-    | Env var, config, utility URL       | `config`                |
-    | Enum, endpoint path, message       | `enums`                 |
-    | Zod schema, `any`                  | `type-safety`           |
-    | Spec file, tag, structure          | `test-standards`        |
-    | PR review of a branch              | `pr-reviewer`           |
-    | Skill authoring                    | `skill-creator`         |
-    | How to work with AI here           | this skill              |
+    | Intent                                  | First skill                                 |
+    | --------------------------------------- | ------------------------------------------- |
+    | Endpoint tests                          | `api-testing`                               |
+    | Page object, component                  | `page-objects`                              |
+    | Prompt template, "how do I add Y?"      | `common-tasks`                              |
+    | Failing or flaky test                   | `debugging`                                 |
+    | Enum member or static value change      | `refactor-values`                           |
+    | Factory                                 | `data-strategy`                             |
+    | Helper, helper fixture                  | `helpers` or `fixtures`                     |
+    | Env var, config, utility URL            | `config`                                    |
+    | Enum, endpoint path, message            | `enums`                                     |
+    | Zod schema, `any`                       | `type-safety`                               |
+    | Spec file, tag, structure               | `test-standards`                            |
+    | Branch review / uncommitted-work review | `pr-reviewer` / `references/review-loop.md` |
+    | Skill authoring                         | `skill-creator`                             |
+    | How to work with AI here                | this skill                                  |
 
 3. **Explore.** Separate known from unknown; gather evidence the leaf skill's way. A missing primary input is a ❓ question to the user, not a Phase 4 gap.
 4. **Plan + Confidence.** Emit the block, then stop:

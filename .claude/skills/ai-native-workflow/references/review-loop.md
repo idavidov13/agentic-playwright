@@ -4,7 +4,7 @@ Phase 8 of `ai-native-workflow`. After Phase 7 is green, a reviewer with a fresh
 
 ## When it runs
 
-Every non-trivial task that changed files. Skipped when:
+Every non-trivial task that changed files, and a user's request to review uncommitted work (the request is the `Task`; a field with nothing to record reads `not provided`). Skipped when:
 
 - the work was direct mode;
 - nothing changed on disk (exploration, an answer, a rejected proposal);
@@ -15,7 +15,11 @@ Phase 7 red is fixed first (`debugging`); red work is never sent for review. A `
 ## Starting the reviewer
 
 - **The harness has subagents**: spawn the reviewer subagent with the brief as its whole prompt. Claude Code ships one, `change-reviewer`; use it by name, never another agent type, and never override its tools or model.
-- **No subagent**: emit a 🚦 block holding the second-session preamble from `pr-reviewer` `references/working-tree-mode.md`, then the brief, and ask the human to paste both into a new session; continue when the findings come back.
+- **No subagent**: emit a 🚦 block holding the preamble below, then the brief, and ask the human to paste both into a new session; continue when the findings come back.
+
+```
+You are the reviewer, not the author, of the uncommitted change described below. Do not start `ai-native-workflow`, do not plan, do not edit. Load the `pr-reviewer` skill and follow its `references/working-tree-mode.md`: the hard limits, the checks and the findings format are there. Reply with the findings block only.
+```
 
 The reviewer follows `pr-reviewer` `references/working-tree-mode.md`, which owns the checks and the findings format.
 
@@ -27,16 +31,19 @@ Facts only:
 ## Review brief
 - Task: <ticket key | the user's request, verbatim>
 - Approved scope: <the Phase 4 proposal as approved, plus every human decision since>
-- Changed files: <output of `git status --porcelain --untracked-files=all`>
+- Changed files: <`git status --porcelain --untracked-files=all`, minus the baseline lines>
+- Pre-existing changes: <the baseline lines, `also changed` on a path this task touched too, and the baseline id; or "none">
 - Verify evidence: <each Phase 7 command and its result line>
 - Known deviations: <skipped or quarantined tests with the reason, skipped steps, or "none">
 ```
 
 Never add the author's reasoning, a self-assessment or an argument that the change is correct: a reviewer handed a conclusion returns it confirmed. With a ticket, pass the key only; the reviewer reads the ticket.
 
+The baseline is the `git status` output recorded at approval (`references/conversation-contract.md`, "Human-gate outcomes"): uncommitted work that was there before this task. The baseline id is what `git stash create` printed then: a commit of the tracked changes that touches no ref and no file, so the reviewer can diff against it; untracked files are not in it. No baseline was recorded: say so in the field, and the reviewer reviews everything uncommitted.
+
 ## Loop
 
-1. Send the brief. The reviewer returns numbered findings (`F1`, `F2`, … each 🔴, 🟠 or 🟡) and a verdict.
+1. Send the brief. The reviewer returns numbered findings (`F1`, `F2`, … each 🔴, 🟠 or 🟡) and a verdict. This first review is round 1.
 2. Answer every finding with one ledger line:
 
     ```
@@ -46,8 +53,8 @@ Never add the author's reasoning, a self-assessment or an argument that the chan
     ```
 
 3. Apply the fixes. A fix inside the approved scope needs no new approval. Re-run Phase 7 on what changed.
-4. Continue the same reviewer (the same subagent or the same second session, never a fresh one) with the ledger and the new verify evidence. It closes fixed findings and rules on disputes.
-5. Repeat until `Verdict: CLEAN` (no open 🔴 or 🟠) or round 3 ends.
+4. Continue the same reviewer, never a fresh one (the same subagent by its id or name, or the same second session), with the ledger and the new verify evidence. It closes fixed findings and rules on disputes.
+5. Repeat until `Verdict: CLEAN` (no open 🔴 or 🟠) or round 3 ends: two fix cycles at most.
 
 ## Rules
 

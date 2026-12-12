@@ -246,14 +246,14 @@ ESLINT_DISABLE_SCAFFOLD = re.compile(
 RAW_CONTENT_RULES = {"no-eslint-disable-scaffold"}
 
 # Enforcement infrastructure: agent Write/Edit here would rewrite the rules,
-# the hook wiring, or forge exploration evidence — the [protected-path] gate
+# the hook wiring or its own reviewer (.claude/agents/), or forge exploration evidence — the [protected-path] gate
 # blocks it (the Bash write-guard blocks the shell side of the same hole).
 # Humans edit these files normally; hooks only run on agent tool calls.
 PROTECTED_PATH = re.compile(
     # Unanchored on the left: a nested copy (a git worktree under
     # .claude/worktrees/, a scaffolded project inside this one) is the same
     # hole one level down.
-    r"(?:^|/)(?:\.claude/scripts/|\.claude/settings(?:\.local)?\.json$|\.playwright-cli/)",
+    r"(?:^|/)(?:\.claude/scripts/|\.claude/agents/|\.claude/settings(?:\.local)?\.json$|\.playwright-cli/)",
     re.I,
 )
 
@@ -644,9 +644,10 @@ def hook() -> int:
         print(
             f"BLOCKED by Constitution enforcement hook ({rel_path}):\n"
             "  - [protected-path] Enforcement infrastructure (.claude/scripts/, "
-            ".claude/settings.json, .claude/settings.local.json, .playwright-cli/) "
-            "is not agent-writable — an agent must not rewrite its own gates, "
-            "switch hooks off or forge exploration evidence. Changes here belong "
+            ".claude/agents/, .claude/settings.json, .claude/settings.local.json, "
+            ".playwright-cli/) is not agent-writable — an agent must not rewrite "
+            "its own gates or its own reviewer, switch hooks off or forge "
+            "exploration evidence. Changes here belong "
             "to the human: describe the change and ask them to apply it.",
             file=sys.stderr,
         )

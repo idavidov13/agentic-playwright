@@ -26,13 +26,13 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 
 ## Human-gate outcomes
 
-| Answer  | Next                                                                                                |
-| ------- | --------------------------------------------------------------------------------------------------- |
-| Approve | Phase 6 with the proposal as the scope; nothing outside it.                                         |
-| Modify  | Re-emit Phase 4 with the modification; re-explore only what the modification needs.                 |
-| Reject  | Phase 3 with the stated gap as the new evidence target; the same plan is never re-emitted reworded. |
+| Answer  | Next                                                                                                                                                                                                                                                            |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Approve | Phase 6 with the proposal as the scope; nothing outside it. First record the baseline for the Phase 8 brief: `git status --porcelain --untracked-files=all`, and the id `git stash create` prints (it changes nothing; empty when no tracked file is modified). |
+| Modify  | Re-emit Phase 4 with the modification; re-explore only what the modification needs.                                                                                                                                                                             |
+| Reject  | Phase 3 with the stated gap as the new evidence target; the same plan is never re-emitted reworded.                                                                                                                                                             |
 
-No human present (a headless, CI or subagent run): auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval. The Phase 8 review still runs in a top-level headless session; where it says to go to the human, stop with the open items and do not commit.
+No human present (a headless, CI or subagent run): auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval. An auto-pass records the baseline too. The Phase 8 review still runs in a top-level headless session; where it says to go to the human, stop with the open items and do not commit.
 
 ## Direct mode
 
