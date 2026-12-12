@@ -4,7 +4,7 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
-## Unreleased
+## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
 
 ### Rules layer
 
