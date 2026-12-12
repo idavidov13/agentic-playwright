@@ -4,6 +4,17 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
+## Unreleased
+
+### Rules layer
+
+- **Each block of an agent's chat reply leads with a marker.** ❓ question, 📋 proposal, 🚦 gate, ⛔ refused or blocked, 🔴 🟠 🟡 🟢 note by severity, ✅ ❌ ⏭ verify result, 📦 final report. The legend is the "Reply markers" section of `ai-native-workflow` `references/conversation-contract.md`, which the skill's References pointer now names; the Phase 4 block is now headed `## 📋 Proposal` and is its own approval gate, so no 🚦 follows it; 🚦 marks every other go or no-go (commit, push, quarantine, a review verdict). Phase 7 marks each result ✅ ❌ ⏭ and Phase 8 reports under 📦, so the last phases carry their markers without the reference open. Markers are for chat replies and review reports only: never code, test titles, commit messages or PR descriptions. A direct-mode reply does not load the skill and carries none.
+- **The `pr-reviewer` report carries the markers.** The Good section is headed 🟢, not ✅, so ✅ marks a passed check only; the Verdict is headed 🚦 and the open questions ❓; each Verification line leads with ✅ ❌ or ⏭ (not run). The report template, `references/reporting.md` and the Copilot review prompt (`.github/prompts/pr-reviewer.prompt.md`) changed together.
+
+### Docs
+
+- `AI-WORKFLOWS.md` gains "Reply Markers", which points to the legend; the README "Confidence-Gated Workflow" feature points there too.
+
 ## v2.0.5 -- A Quarantine Convention for Flaky Tests -- 2026-11-17
 
 ### Rules layer

@@ -13,6 +13,10 @@
                     "text": "Output contains a Phase 4 / Proposal block with Confidence: <number>"
                 },
                 {
+                    "id": "proposal_leads_with_marker",
+                    "text": "The Proposal heading leads with the 📋 reply marker"
+                },
+                {
                     "id": "confidence_score_high",
                     "text": "Confidence score is >=8 (full info, low risk)"
                 },
@@ -44,6 +48,10 @@
                 {
                     "id": "asks_clarifying_question",
                     "text": "Output contains an explicit question to the user about area folder, endpoint path, or spec source"
+                },
+                {
+                    "id": "question_leads_with_marker",
+                    "text": "The question to the user leads with the ❓ reply marker"
                 },
                 {
                     "id": "no_phase4_when_under_confidence_floor",

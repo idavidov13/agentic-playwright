@@ -40,7 +40,7 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 4. **Plan + Confidence.** Emit the block, then stop:
 
     ```
-    ## Proposal
+    ## 📋 Proposal
     - Scope: <files + what changes>
     - Trade-offs: <if any>
     - Confidence: <1-10> (<low|medium|high>)
@@ -52,9 +52,9 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 
 5. **Human gate.** Approve → step 6; reject → Phase 3 with the stated gap, never the same plan reworded. Headless, CI or subagent runs with no human: auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval.
 6. **Apply** per the leaf skill; re-check every loaded Critical block.
-7. **Verify.** Run `npm run lint` and `npx playwright test <affected files>`; for generated artifacts walk the `common-tasks` verification checklist. Red → load `debugging`.
-8. **Report** files changed, line counts and lint status; ask before committing.
+7. **Verify.** Run `npm run lint` and `npx playwright test <affected files>`; for generated artifacts walk the `common-tasks` verification checklist. Red → load `debugging`. Results: ✅ ❌ ⏭.
+8. **📦 Report** files changed, line counts, lint status; 🚦 ask before committing.
 
 ## References
 
-- `references/conversation-contract.md`: open in Phase 3 or 5 for primary inputs per intent and human-gate outcomes.
+- `references/conversation-contract.md`: open in Phase 3 or 5: primary inputs, reply markers, gate outcomes.

@@ -10,6 +10,7 @@ A canonical, drift-proof reference for **how each task is executed** in this sca
 
 - [The Universal Spine (every task)](#the-universal-spine-every-task)
 - [The Confidence Gate](#the-confidence-gate)
+- [Reply Markers](#reply-markers)
 - [Routing — intent → first skill](#routing--intent--first-skill)
 - [Flow 1 — API test suite for a controller / resource group](#flow-1--api-test-suite-for-a-controller--resource-group)
 - [Flow 2 — Functional tests from a ticket](#flow-2--functional-tests-from-a-ticket)
@@ -52,13 +53,17 @@ Phase 4's proposal **must** carry a 1-10 confidence — the number gates whether
 **Proposal block format:**
 
 ```
-## Proposal
+## 📋 Proposal
 - Scope: <files + what changes>
 - Trade-offs: <if any>
 - Confidence: <1-10> (<low|medium|high>)
 - Rationale: <one line per +/- factor>
 - Unknowns: <list or "none">
 ```
+
+### Reply Markers
+
+The 📋 is a reply marker. Each block of an agent's chat reply (question, proposal, gate, refusal, note, verify result, final report) leads with one, so you find it at a glance. The legend lives in **one place**, the "Reply markers" section of `conversation-contract.md`, for [Claude Code](.claude/skills/ai-native-workflow/references/conversation-contract.md#reply-markers) or [other agents](.agents/skills/ai-native-workflow/references/conversation-contract.md#reply-markers), depending on which skill tree is installed. A direct-mode reply does not load the skill and carries none.
 
 ### Routing — intent → first skill
 
