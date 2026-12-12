@@ -11,6 +11,7 @@ A canonical, drift-proof reference for **how each task is executed** in this sca
 - [The Universal Spine (every task)](#the-universal-spine-every-task)
 - [The Confidence Gate](#the-confidence-gate)
 - [Reply Markers](#reply-markers)
+- [The Review Loop](#the-review-loop)
 - [Routing — intent → first skill](#routing--intent--first-skill)
 - [Flow 1 — API test suite for a controller / resource group](#flow-1--api-test-suite-for-a-controller--resource-group)
 - [Flow 2 — Functional tests from a ticket](#flow-2--functional-tests-from-a-ticket)
@@ -31,18 +32,19 @@ A canonical, drift-proof reference for **how each task is executed** in this sca
 
 ## The Universal Spine (every task)
 
-Every non-trivial task runs through these 8 phases in order. Owned by `ai-native-workflow`.
+Every non-trivial task runs through these 9 phases in order. Owned by `ai-native-workflow`.
 
-| #   | Phase             | What happens                                                                        | Gate                                                                   |
-| --- | ----------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1   | Classify intent   | Map the request to an intent class (codegen / edit / refactor / debug / explore).   | —                                                                      |
-| 2   | Route             | Pick the first skill from the routing table. Prompt-template ask → `common-tasks`.  | —                                                                      |
-| 3   | Explore           | Gather evidence (OpenAPI, `playwright-cli`, `ls`). **Missing primary input → ASK.** | Do not advance with critical gaps.                                     |
-| 4   | Plan + Confidence | Emit the proposal block (scope, trade-offs, confidence 1-10, rationale, unknowns).  | Gated on confidence — see [The Confidence Gate](#the-confidence-gate). |
-| 5   | Human gate        | Wait for approve / modify / reject. Reject → back to P3 with the stated gap.        | No code before approval.                                               |
-| 6   | Apply             | Make the edits per the leaf skill's rules; re-check every loaded Critical block.    | —                                                                      |
-| 7   | Verify            | Lint + run the affected tests. Red → load `debugging`.                              | Never suppress failures or bump timeouts.                              |
-| 8   | Report + commit   | List files changed, lint and test status. **Ask before committing.**                | Commit only on request.                                                |
+| #   | Phase             | What happens                                                                            | Gate                                                                       |
+| --- | ----------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1   | Classify intent   | Map the request to an intent class (codegen / edit / refactor / debug / explore).       | —                                                                          |
+| 2   | Route             | Pick the first skill from the routing table. Prompt-template ask → `common-tasks`.      | —                                                                          |
+| 3   | Explore           | Gather evidence (OpenAPI, `playwright-cli`, `ls`). **Missing primary input → ASK.**     | Do not advance with critical gaps.                                         |
+| 4   | Plan + Confidence | Emit the proposal block (scope, trade-offs, confidence 1-10, rationale, unknowns).      | Gated on confidence — see [The Confidence Gate](#the-confidence-gate).     |
+| 5   | Human gate        | Wait for approve / modify / reject. Reject → back to P3 with the stated gap.            | No code before approval.                                                   |
+| 6   | Apply             | Make the edits per the leaf skill's rules; re-check every loaded Critical block.        | —                                                                          |
+| 7   | Verify            | Lint + run the affected tests. Red → load `debugging`.                                  | Never suppress failures or bump timeouts.                                  |
+| 8   | Review            | A fresh-context reviewer checks the uncommitted change; fix or dispute each finding.    | Clean verdict, 3 rounds at most — see [The Review Loop](#the-review-loop). |
+| 9   | Report + commit   | List files changed, lint and test status, the review ledger. **Ask before committing.** | Commit only on request.                                                    |
 
 **Trivial work** (one-line fix, typo, single import) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
 
@@ -63,7 +65,13 @@ Phase 4's proposal **must** carry a 1-10 confidence — the number gates whether
 
 ### Reply Markers
 
-The 📋 is a reply marker. Each block of an agent's chat reply (question, proposal, gate, refusal, note, verify result, final report) leads with one, so you find it at a glance. The legend lives in **one place**, the "Reply markers" section of `conversation-contract.md`, for [Claude Code](.claude/skills/ai-native-workflow/references/conversation-contract.md#reply-markers) or [other agents](.agents/skills/ai-native-workflow/references/conversation-contract.md#reply-markers), depending on which skill tree is installed. A direct-mode reply does not load the skill and carries none.
+The 📋 is a reply marker. Each block of an agent's chat reply (question, proposal, gate, refusal, note, verify result, review ledger, final report) leads with one, so you find it at a glance. The legend lives in **one place**, the "Reply markers" section of `conversation-contract.md`, for [Claude Code](.claude/skills/ai-native-workflow/references/conversation-contract.md#reply-markers) or [other agents](.agents/skills/ai-native-workflow/references/conversation-contract.md#reply-markers), depending on which skill tree is installed. A direct-mode reply does not load the skill and carries none.
+
+### The Review Loop
+
+Phase 8 hands the uncommitted change to a reviewer that never saw the author's session: the `change-reviewer` subagent in Claude Code, a second session you start in any other harness. The author sends a facts-only brief (task, approved scope, changed files, verify evidence, known deviations), answers every finding as fixed, disputed with evidence or deferred, and repeats until the verdict is clean, three rounds at most. A fix outside the approved scope, a standing dispute or a blocking finding still open after round 3 comes to you. The reviewer never edits, never runs tests and never touches git state. Direct-mode work is not reviewed.
+
+The author's side lives in `review-loop.md` of `ai-native-workflow`, for [Claude Code](.claude/skills/ai-native-workflow/references/review-loop.md) or [other agents](.agents/skills/ai-native-workflow/references/review-loop.md); the reviewer's side in `working-tree-mode.md` of `pr-reviewer`, for [Claude Code](.claude/skills/pr-reviewer/references/working-tree-mode.md) or [other agents](.agents/skills/pr-reviewer/references/working-tree-mode.md), depending on which skill tree is installed.
 
 ### Routing — intent → first skill
 
@@ -103,7 +111,7 @@ The 📋 is a reply marker. Each block of an agent's chat reply (question, propo
 | 11   | Behavior ≠ spec? Write the test as the spec says, `test.skip` it + `// FIXME: <ticket-url>`. **Never loosen the schema.**                                                                                                                                                                            | `api-testing` · Critical                           | No silent coverage drops.                                                                 |
 | 12   | Same setup/teardown reused in 3+ files? Promote to a helper fixture — otherwise use `apiRequest` directly.                                                                                                                                                                                           | `api-testing` · Critical                           | —                                                                                         |
 | 13   | Tag every test `@api` (single tag).                                                                                                                                                                                                                                                                  | `test-standards` · step 3                          | —                                                                                         |
-| 14   | Run the suite; red → `debugging`. Then report + ask to commit.                                                                                                                                                                                                                                       | `ai-native` · P7–P8                                | Zero failures before "done".                                                              |
+| 14   | Run the suite; red → `debugging`. Then review, report + ask to commit.                                                                                                                                                                                                                               | `ai-native` · P7–P9                                | Zero failures before "done".                                                              |
 
 ---
 
@@ -123,7 +131,7 @@ The 📋 is a reply marker. Each block of an agent's chat reply (question, propo
 | 7    | Content values from Faker factories; curated invalid sets from static `.ts`.                                                             | `data-strategy` · steps 2–3                    | No hardcoded test content.               |
 | 8    | Write the spec: import from `test-options.ts`; `describe` + `beforeEach`; `test.step` (Given/When/Then).                                 | `test-standards` · step 2, 4                   | —                                        |
 | 9    | One tag per test: `@smoke` \| `@sanity` \| `@regression`. Web-first assertions only.                                                     | `test-standards` · step 3, Critical            | No `waitForTimeout`.                     |
-| 10   | Run the affected file; red → `debugging`. Report + ask to commit.                                                                        | `test-standards` · step 7                      | Zero failures.                           |
+| 10   | Run the affected file; red → `debugging`. Review, report + ask to commit.                                                                | `test-standards` · step 7                      | Zero failures.                           |
 
 ---
 
@@ -140,7 +148,7 @@ The 📋 is a reply marker. Each block of an agent's chat reply (question, propo
 | 4    | Build/extend page objects & components for each milestone.                                          | `page-objects` · step 4–6                     | —                     |
 | 5    | Write a single `@e2e` test chaining setup → action → action → … → final assertion.                  | `test-standards` · step 3–4                   | One tag: `@e2e`.      |
 | 6    | Factory data for journey inputs; web-first assertions throughout.                                   | `data-strategy` · `test-standards` · Critical | —                     |
-| 7    | Run; flaky → `debugging` (re-run 5× after the fix). Report + ask to commit.                         | `debugging` · step 6                          | Stable across 5 runs. |
+| 7    | Run; flaky → `debugging` (re-run 5× after the fix). Review, report + ask to commit.                 | `debugging` · step 6                          | Stable across 5 runs. |
 
 ---
 

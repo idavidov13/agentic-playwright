@@ -4,6 +4,15 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
+## Unreleased
+
+### Rules layer
+
+- **An independent reviewer checks the change before the report.** `ai-native-workflow` gains Phase 8, Review: after a green verify the author hands the uncommitted change to a reviewer with a fresh context, answers every finding with a ledger line (`fixed`, `disputed` with evidence, or `deferred` for a 🟡) and repeats until the verdict is clean, three rounds at most. A fix outside the approved scope, a standing dispute or a 🔴 or 🟠 still open after round 3 goes to the human. Report is now Phase 9 and carries the review ledger, led by the new 🛡️ marker. Direct mode, a task that changed no file and a subagent skip the review. The author's side is `references/review-loop.md`; the reviewer's side is `pr-reviewer` `references/working-tree-mode.md`.
+- **Claude Code ships the reviewer as a subagent, `.claude/agents/change-reviewer.md`**, the first in the repo: no Write, Edit, NotebookEdit or Agent tool, `pr-reviewer` preloaded, the session's model. No hook guards its shell: never running tests and never touching git state are prompt rules. Another harness has no subagent, so the author emits the brief and the human starts a second session.
+- **The no-human gate policy moved** from `ai-native-workflow` step 5 to `references/conversation-contract.md` ("Human-gate outcomes"), unchanged, to make room for the new step; it now also says the review still runs in a top-level headless session. The Critical block no longer lists example primary inputs; the contract's table does.
+- **Gates.** `check-skill-shape.sh` allows 9 Procedure steps (was 8). `check-skill-crossrefs.sh` allowlists `change-reviewer`, so the name resolves in a project scaffolded with `--no-claude`.
+
 ## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
 
 ### Rules layer

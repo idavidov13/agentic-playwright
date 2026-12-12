@@ -84,4 +84,4 @@ Your harness loads skills from its native directory. Claude Code uses `.claude/s
 1. `npm run lint` clean; affected tests green; no `test.only`.
 2. A failing check is a rule you missed: fix the cause, never bypass the check.
 3. Generated artifacts went through the `common-tasks` verification checklist.
-4. Report files changed, lint and test status; ask before committing.
+4. Report files changed, lint, test and review status; ask before committing.

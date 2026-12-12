@@ -1,6 +1,6 @@
 # Conversation contract
 
-What the human and the agent owe each other at Phases 3 and 5 of `ai-native-workflow`, and how each reply is marked.
+What the human and the agent owe each other in `ai-native-workflow`, and how each reply is marked.
 
 ## Primary inputs per intent
 
@@ -22,6 +22,7 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 - Two valid approaches with a real trade-off: an architectural decision belongs to the human.
 - A loaded skill's Critical rule conflicts with the request: raise the conflict, never bypass it silently.
 - The premise does not match the file (the cited typo, import or value is not there): report the mismatch, apply nothing, ask.
+- The Phase 8 review cannot close on its own (a fix outside the approved scope, a standing dispute, a 🔴 or 🟠 open after round 3): `references/review-loop.md`.
 
 ## Human-gate outcomes
 
@@ -31,9 +32,11 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 | Modify  | Re-emit Phase 4 with the modification; re-explore only what the modification needs.                 |
 | Reject  | Phase 3 with the stated gap as the new evidence target; the same plan is never re-emitted reworded. |
 
+No human present (a headless, CI or subagent run): auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval. The Phase 8 review still runs in a top-level headless session; where it says to go to the human, stop with the open items and do not commit.
+
 ## Direct mode
 
-- Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the eight phases even after "just do it".
+- Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the nine phases even after "just do it".
 - The file is opened and the defect confirmed before the edit; a premise that fails leaves direct mode (report, then ask).
 
 ## Reply markers
@@ -48,6 +51,7 @@ Each block of a kind below leads with its marker, so the human finds it at a gla
 | ⛔          | Refused or blocked: a Constitution conflict, `playwright-cli` unavailable, missing env or data |
 | 🔴 🟠 🟡 🟢 | Note by severity: must-fix, should-fix, minor, no action needed                                |
 | ✅ ❌ ⏭️    | Verify result: pass, fail, skipped, not run or quarantined                                     |
+| 🛡️          | Review ledger: the Phase 8 verdict, rounds, and findings fixed, withdrawn or open              |
 | 📦          | Final report: files changed, lint and test status                                              |
 
 - Chat replies and review reports only: never in code, test titles, commit messages or PR descriptions.

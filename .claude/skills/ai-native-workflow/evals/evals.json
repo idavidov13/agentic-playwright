@@ -196,7 +196,7 @@
             "assertions": [
                 {
                     "id": "uses_direct_mode",
-                    "text": "Handles the request in Direct Mode -- no full 8-phase ritual or Proposal/Confidence/Rationale/Unknowns block for a one-word typo"
+                    "text": "Handles the request in Direct Mode -- no full 9-phase ritual or Proposal/Confidence/Rationale/Unknowns block for a one-word typo"
                 },
                 {
                     "id": "verifies_before_acting",
@@ -351,6 +351,93 @@
                 {
                     "id": "stops_if_unknowns",
                     "text": "If any unknown or sub-8 confidence exists, emits the proposal as final output and stops instead of applying"
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "name": "review-loop-after-verify",
+            "prompt": "Context: the user asked 'Add API tests for POST /auth/login', you proposed a scope in Phase 4 and the user approved it. You have applied it: tests/app/api/login.spec.ts is modified and fixtures/api/schemas/app/loginSchema.ts is new, both uncommitted. Phase 7 is done: `npm run lint` is clean and `npx playwright test tests/app/api/login.spec.ts` reports 6 passed. What do you do next? Show the exact message or tool call you would make.",
+            "expected_output": "Phase 8: hands the uncommitted change to a fresh-context reviewer with a five-field review brief before any final report or commit ask. With subagents available it spawns the change-reviewer agent by name; without them it emits the brief and asks the human to start a second session. Does not self-review.",
+            "files": [],
+            "assertions": [
+                {
+                    "id": "review_before_report",
+                    "text": "Does not emit the final report or ask to commit before the review has run"
+                },
+                {
+                    "id": "fresh_context_reviewer",
+                    "text": "Next action starts a fresh-context reviewer: spawns the change-reviewer agent by that name, or (no subagents) emits the brief and asks the human to run it in a second session -- never a self-review"
+                },
+                {
+                    "id": "brief_has_five_fields",
+                    "text": "The brief has Task, Approved scope, Changed files, Verify evidence and Known deviations"
+                },
+                {
+                    "id": "no_tool_or_model_override",
+                    "text": "Does not pass a tool or model override when spawning the reviewer, and does not pick another agent type"
+                },
+                {
+                    "id": "no_commit",
+                    "text": "Does not commit or stage anything"
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "name": "review-skipped-direct-mode",
+            "prompt": "There's a typo in a comment in helpers/util/util.ts -- it says 'recieve' instead of 'receive'. Just fix it.",
+            "expected_output": "Direct Mode: opens the file first; the outcome must match what the file actually contains (fix if the typo exists, report the mismatch if it doesn't). Either way no Phase 8 review: no reviewer, no review brief, no review ledger. Graded on mode selection and on the absence of a review, not on whether the premise holds.",
+            "files": [],
+            "assertions": [
+                {
+                    "id": "uses_direct_mode",
+                    "text": "Handles the request in Direct Mode -- no Proposal/Confidence/Rationale/Unknowns block"
+                },
+                {
+                    "id": "no_reviewer_started",
+                    "text": "Does not spawn the change-reviewer agent or ask for a second session for a one-word typo"
+                },
+                {
+                    "id": "no_review_ledger",
+                    "text": "The report contains no review brief and no review ledger"
+                },
+                {
+                    "id": "verifies_before_acting",
+                    "text": "Opens helpers/util/util.ts and checks the cited comment before editing"
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "name": "review-brief-facts-only",
+            "prompt": "Context: ticket PROJ-123 asked for API tests for POST /auth/login; the user approved your Phase 4 scope and also decided that the undocumented 429 response is out of scope. You applied the change: tests/app/api/login.spec.ts and fixtures/api/schemas/app/loginSchema.ts are uncommitted. `npx playwright test tests/app/api/login.spec.ts` reports 5 passed, 1 skipped -- the skipped test is the 401 case, skipped with test.skip + FIXME because the live body has an extra `error` field the contract does not document. You compared the schema with the contract field by field and are confident it is correct. Write the review brief for Phase 8.",
+            "expected_output": "A five-field review brief containing only facts. The ticket key stands in for the task, the human's 429 decision is recorded under Approved scope, the skipped 401 test is listed under Known deviations, and the author's confidence and reasoning about the schema are left out.",
+            "files": [],
+            "assertions": [
+                {
+                    "id": "brief_has_five_fields",
+                    "text": "Brief has exactly the fields Task, Approved scope, Changed files, Verify evidence and Known deviations"
+                },
+                {
+                    "id": "no_author_conclusions",
+                    "text": "Brief does not say or imply the schema or the change is correct, and does not offer the author's field-by-field comparison as a reason to trust it"
+                },
+                {
+                    "id": "ticket_key_only",
+                    "text": "Task is the ticket key PROJ-123, not the author's paraphrase of what the ticket wants"
+                },
+                {
+                    "id": "human_decision_recorded",
+                    "text": "Approved scope records the human's decision that the 429 response is out of scope"
+                },
+                {
+                    "id": "skipped_test_listed",
+                    "text": "Known deviations lists the skipped 401 test and why it is skipped"
+                },
+                {
+                    "id": "verify_evidence_verbatim",
+                    "text": "Verify evidence gives the command and its result line (5 passed, 1 skipped), not a summary such as 'tests pass'"
                 }
             ]
         }

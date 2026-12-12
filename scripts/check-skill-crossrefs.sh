@@ -60,6 +60,7 @@ ALLOWLIST=(
     "aria-label"        # HTML attribute (selectors reference)
     "data-test"         # test-id attribute name (selectors reference)
     "pr-review-tsc-detour" # anchor id inside the Copilot prompt
+    "change-reviewer"   # Claude Code subagent (.claude/agents/); must resolve in a --no-claude project too
 )
 
 errors=0

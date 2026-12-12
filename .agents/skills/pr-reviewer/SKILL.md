@@ -1,12 +1,13 @@
 ---
 name: pr-reviewer
-description: Use when the user names a branch with any review intent ("review PR for branch X", "is branch Y good to merge", "check the changes on Z"). Not for the uncommitted working tree, or for authoring new tests or page objects (see `ai-native-workflow`).
+description: Use when the user names a branch with any review intent ("review PR for branch X", "is branch Y good to merge", "check the changes on Z"). Not for the uncommitted working tree (except as the `ai-native-workflow` Phase 8 reviewer) or for authoring new tests or page objects.
 ---
 
 # PR Reviewer
 
 ## Critical
 
+- **Phase 8 reviewer of `ai-native-workflow`**: `references/working-tree-mode.md` replaces steps 1, 2, 4, 7 and 8.
 - **Read-only until the report is delivered.** Fixes only when the user asks after reading it; a commit only on explicit approval.
 - **Always the three-dot diff against the remote base** (`git diff "$BASE"...HEAD` with `BASE=origin/<name>`); a two-dot diff reviews commits the author never wrote.
 - **Route every changed path to its skills and read them** before judging; the Constitution applies everywhere.
@@ -42,7 +43,7 @@ description: Use when the user names a branch with any review intent ("review PR
 5. Review the diff against the routed skills: the Constitution rows for the area, contract fidelity, consistency with the nearest sibling file, real bugs (wrong assertion, `.find()` on a possibly empty response, copy-paste leftovers), coverage gaps, scope creep.
 6. Run the scan script, then walk the checklist against the diff; ➖ only when the branch does not touch the area, "could not evaluate" recorded as such, never as ✅.
 7. Report in chat with `assets/report-template.md` and the confidence rubric in `references/reporting.md`; post to the PR only when asked. Then `git switch "$ORIGINAL_REF"`.
-8. Offer fixes ("Want me to implement any of these findings?"); apply only the chosen ones per the routed skills, re-run step 4, then ask before committing (Conventional Commit subject, co-author trailer).
+8. Offer fixes; apply only the chosen ones per the routed skills, re-run step 4, then ask before committing (Conventional Commit subject, co-author trailer).
 
 ## References
 
@@ -51,4 +52,3 @@ description: Use when the user names a branch with any review intent ("review PR
 - `references/reporting.md`: step 7, the confidence rubric and posting to GitHub.
 - `assets/report-template.md`: step 7, the report shape.
 - `assets/review-prompt.md`: a paste-ready invocation for the user.
-- `scripts/checkout-branch.sh`, `scripts/verify-changed.sh`, `scripts/scan-constitution.sh`: steps 1, 4 and 6.

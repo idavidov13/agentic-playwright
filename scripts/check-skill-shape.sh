@@ -12,7 +12,7 @@
 #                   `## Critical`, `## Procedure`, `## References` in that
 #                   order (the drift gates key on them).
 #   ## Critical     <= 25 non-blank lines, <= 250 words.
-#   ## Procedure    1 to 8 numbered steps.
+#   ## Procedure    1 to 9 numbered steps.
 #   code fences     <= 6 lines each (longer examples go to references/).
 #   references/*.md <= 150 lines, <= 1,000 words each.
 #   wording         harness-neutral: no PreToolUse/PostToolUse, settings.json,
@@ -47,7 +47,7 @@ CAPS = {
     "description_words": 50,
     "critical_lines": 25,
     "critical_words": 250,
-    "procedure_steps": 8,
+    "procedure_steps": 9,
     "fence_lines": 6,
     "reference_lines": 150,
     "reference_words": 1000,
