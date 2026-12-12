@@ -53,8 +53,7 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 5. **Human gate.** Approve → step 6; reject → Phase 3 with the stated gap, never the same plan reworded. No human present: `references/conversation-contract.md`.
 6. **Apply** per the leaf skill; re-check every loaded Critical block.
 7. **Verify.** Run `npm run lint` and `npx playwright test <affected files>`; for generated artifacts walk the `common-tasks` verification checklist. Red → load `debugging`. Results: ✅ ❌ ⏭️.
-8. **Review.** A fresh-context reviewer checks the uncommitted change per `references/review-loop.md`; fix or dispute each finding, three rounds at most. Never self-review.
-9. **📦 Report** files changed, lint and test status, the 🛡️ review ledger; 🚦 ask before committing.
+8. **Review.** A fresh-context reviewer checks the uncommitted change per `references/review-loop.md`; fix or dispute each finding, three rounds at most. Never self-review. Then **📦 report** files changed, lint and test status, the 🛡️ review ledger; 🚦 ask before committing.
 
 ## References
 

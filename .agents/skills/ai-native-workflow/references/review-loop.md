@@ -14,8 +14,10 @@ Phase 7 red is fixed first (`debugging`); red work is never sent for review. A `
 
 ## Starting the reviewer
 
-- **The harness has subagents**: spawn the reviewer subagent with the brief as its whole prompt. Claude Code ships one, `change-reviewer`; use it by name, never another agent type, and never override its tools or model.
-- **No subagent**: emit a 🚦 block holding the preamble below, then the brief, and ask the human to paste both into a new session; continue when the findings come back.
+- **The harness ships the reviewer subagent** (Claude Code: `change-reviewer`): spawn it by name with the brief as its whole prompt; never another agent type, and never override its tools or model.
+- **Any other harness**, even one with generic subagents (a generic subagent keeps its write tools and reads `AGENTS.md` as an author): emit a 🚦 block holding the preamble below, then the brief, and ask the human to paste both into a new session; continue when the findings come back.
+
+Either way the human may run the review as a second session in another harness or on another model instead: it finds what a copy of the author misses.
 
 ```
 You are the reviewer, not the author, of the uncommitted change described below. Do not start `ai-native-workflow`, do not plan, do not edit. Load the `pr-reviewer` skill and follow its `references/working-tree-mode.md`: the hard limits, the checks and the findings format are there. Reply with the findings block only.
@@ -69,7 +71,8 @@ Pause the loop with a 🚦 block when:
 
 - a fix needs a change outside the approved scope;
 - the reviewer lets a disputed finding stand and the author still disagrees: escalate at once with both positions, do not spend rounds on it;
-- round 3 ends with a 🔴 or 🟠 open.
+- round 3 ends with a 🔴 or 🟠 open;
+- the change touches the reviewer's own rules (`pr-reviewer/**`, this file, the reviewer subagent's file): the reviewer raises it 🔴 and no ledger line closes it. Finish the other findings, then show the human that diff; the report lists the finding as open until they confirm.
 
 ## Reviewer cannot run
 
@@ -77,4 +80,4 @@ Subagent missing, model unavailable, an error, or no human to start a second ses
 
 ## Ledger in the report
 
-The Phase 9 report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items and the reviewer's confidence.
+The Phase 8 report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items and the reviewer's confidence.

@@ -76,7 +76,7 @@ Your harness loads skills from its native directory. Claude Code uses `.claude/s
 - `common-tasks`: a prompt template; the verification checklist.
 - `refactor-values`: changing an existing enum or static value.
 - `debugging`: a failing, flaky or slow test; a `ZodError`; CI-only red.
-- `pr-reviewer`: reviewing a named branch against the base.
+- `pr-reviewer`: reviewing a named branch or uncommitted work.
 - `skill-creator`: creating or improving a skill.
 
 ## Before you report done

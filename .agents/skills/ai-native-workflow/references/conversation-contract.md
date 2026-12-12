@@ -22,7 +22,7 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 - Two valid approaches with a real trade-off: an architectural decision belongs to the human.
 - A loaded skill's Critical rule conflicts with the request: raise the conflict, never bypass it silently.
 - The premise does not match the file (the cited typo, import or value is not there): report the mismatch, apply nothing, ask.
-- The Phase 8 review cannot close on its own (a fix outside the approved scope, a standing dispute, a 🔴 or 🟠 open after round 3): `references/review-loop.md`.
+- The Phase 8 review cannot close on its own: `references/review-loop.md`, "Go to the human".
 
 ## Human-gate outcomes
 
@@ -36,7 +36,7 @@ No human present (a headless, CI or subagent run): auto-pass only at confidence 
 
 ## Direct mode
 
-- Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the nine phases even after "just do it".
+- Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the eight phases even after "just do it".
 - The file is opened and the defect confirmed before the edit; a premise that fails leaves direct mode (report, then ask).
 
 ## Reply markers

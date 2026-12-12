@@ -247,7 +247,7 @@ RAW_CONTENT_RULES = {"no-eslint-disable-scaffold"}
 
 # Enforcement infrastructure: agent Write/Edit here would rewrite the rules,
 # the hook wiring or its own reviewer (.claude/agents/), or forge exploration evidence — the [protected-path] gate
-# blocks it (the Bash write-guard blocks the shell side of the same hole).
+# blocks it. A shell write is not blocked: this repo has no Bash guard.
 # Humans edit these files normally; hooks only run on agent tool calls.
 PROTECTED_PATH = re.compile(
     # Unanchored on the left: a nested copy (a git worktree under

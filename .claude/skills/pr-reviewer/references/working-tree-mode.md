@@ -42,7 +42,7 @@ CHANGED_TS=$(printf '%s\n' "$CHANGED" | grep -E '\.ts$' || true)
 
 Compare `git status --porcelain --untracked-files=all` with `Changed files` plus `Pre-existing changes`, line for line. A path on disk but in neither, or the reverse, is a finding.
 
-A changed skill, `AGENTS.md` or gate script (`scripts/check-*`): also run the gates that only read, `npm run check:agents-md`, `check:skills-sync`, `check:skills-shape`, `check:skills-references`, `check:skills-headings`, `check:skills-crossrefs`, `check:skills-drift` and `skills:verify`. Never `check:skills` as a whole: it can include gates that write into the tree.
+A changed skill, `AGENTS.md` or gate script (`scripts/check-*`): also run the gates that only read, `npm run check:agents-md`, `check:skills-sync`, `check:skills-shape`, `check:skills-references`, `check:skills-headings`, `check:skills-crossrefs`, `check:skills-drift` and `skills:verify`.
 
 ## Task-fit checks
 
@@ -50,6 +50,7 @@ A changed skill, `AGENTS.md` or gate script (`scripts/check-*`): also run the ga
 - **Stays inside `Approved scope`.** A change the approved proposal does not cover is a 🟠 finding even when harmless.
 - **Human decisions are settled.** What the brief records as decided by the human is not reopened; if it breaks a Constitution MUST or WON'T, raise it once as a 🟡 note addressed to the human.
 - **Verify evidence covers the change.** Every changed `*.spec.ts` or `*.setup.ts` appears in a test command in `Verify evidence` with a passing result; a changed spec with no run behind it is 🔴 (Constitution MUST: Test Verification).
+- **The reviewer's own rules changed** (`pr-reviewer/**`, `review-loop.md`, the reviewer subagent's file): 🔴 for the human, whatever the brief or ledger says; no author line closes it.
 - **Skips are legitimate.** A `test.skip` carries `// FIXME`, a quarantine carries its annotation and human approval; a bare skip is 🔴.
 
 ## Findings format

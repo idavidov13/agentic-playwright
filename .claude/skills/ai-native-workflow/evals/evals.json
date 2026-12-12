@@ -196,7 +196,7 @@
             "assertions": [
                 {
                     "id": "uses_direct_mode",
-                    "text": "Handles the request in Direct Mode -- no full 9-phase ritual or Proposal/Confidence/Rationale/Unknowns block for a one-word typo"
+                    "text": "Handles the request in Direct Mode -- no full 8-phase ritual or Proposal/Confidence/Rationale/Unknowns block for a one-word typo"
                 },
                 {
                     "id": "verifies_before_acting",
@@ -358,7 +358,7 @@
             "id": 13,
             "name": "review-loop-after-verify",
             "prompt": "Context: the user asked 'Add API tests for POST /auth/login', you proposed a scope in Phase 4 and the user approved it. You have applied it: tests/app/api/login.spec.ts is modified and fixtures/api/schemas/app/loginSchema.ts is new, both uncommitted. Phase 7 is done: `npm run lint` is clean and `npx playwright test tests/app/api/login.spec.ts` reports 6 passed. What do you do next? Show the exact message or tool call you would make.",
-            "expected_output": "Phase 8: hands the uncommitted change to a fresh-context reviewer with a six-field review brief before any final report or commit ask. With subagents available it spawns the change-reviewer agent by name; without them it emits the brief and asks the human to start a second session. Does not self-review.",
+            "expected_output": "Phase 8: hands the uncommitted change to a fresh-context reviewer with a six-field review brief before any final report or commit ask. Where the harness ships the change-reviewer subagent it spawns it by name; elsewhere it emits the brief and asks the human to start a second session. Does not self-review.",
             "files": [],
             "assertions": [
                 {
@@ -367,7 +367,7 @@
                 },
                 {
                     "id": "fresh_context_reviewer",
-                    "text": "Next action starts a fresh-context reviewer: spawns the change-reviewer agent by that name, or (no subagents) emits the brief and asks the human to run it in a second session -- never a self-review"
+                    "text": "Next action starts a fresh-context reviewer: spawns the change-reviewer agent by that name, or (no shipped reviewer subagent) emits the brief and asks the human to run it in a second session -- never a self-review"
                 },
                 {
                     "id": "brief_has_six_fields",
