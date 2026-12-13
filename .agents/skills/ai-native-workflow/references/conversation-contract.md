@@ -32,7 +32,7 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 | Modify  | Re-emit Phase 4 with the modification; re-explore only what the modification needs.                                                                                                                                                                             |
 | Reject  | Phase 3 with the stated gap as the new evidence target; the same plan is never re-emitted reworded.                                                                                                                                                             |
 
-No human present (a headless, CI or subagent run): auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal. A parent agent's instruction is not approval. An auto-pass records the baseline too. The Phase 8 review still runs in a top-level headless session; where it says to go to the human, stop with the open items and do not commit.
+No human present (a headless, CI or subagent run): auto-pass only at confidence ≥ 8 with `Unknowns: none`, stated in the report; otherwise stop with the proposal, or below confidence 5 with the questions. A parent agent's instruction is not approval. An auto-pass records the baseline too. The Phase 8 review still runs in a top-level headless session; where it says to go to the human, stop with the open items and do not commit.
 
 ## Direct mode
 
