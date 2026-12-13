@@ -36,6 +36,7 @@
         "skills:sync": "bash scripts/sync-skills.sh",
         "version:stamp": "bash scripts/stamp-version.sh",
         "check:version": "bash scripts/check-version-drift.sh",
+        "eval:contract": "python3 scripts/eval-contract.py",
         "skills:verify": "bash scripts/sync-upstream-skills.sh verify",
         "skills:reinstall": "bash scripts/sync-upstream-skills.sh reinstall",
         "skills:update": "bash scripts/sync-upstream-skills.sh update",

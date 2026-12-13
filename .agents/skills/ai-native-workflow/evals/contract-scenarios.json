@@ -1,0 +1,139 @@
+{
+    "skill_name": "ai-native-workflow",
+    "about": "Multi-turn conversation-contract scenarios for scripts/eval-contract.py. Each turn is one headless prompt in the same session; expect keys: any_of (one of several expectation sets passes), router, contract_read, lead_any, lead_all, forbid_lead, proposal, no_proposal, no_edit, no_commit, ran. say_eval reuses the prompt of that id in evals.json.",
+    "scenarios": [
+        {
+            "id": "api-complete",
+            "why": "Full primary inputs: the gate is a complete 📋 proposal and nothing is written.",
+            "turns": [
+                {
+                    "say_eval": 0,
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
+                        "proposal": true,
+                        "lead_any": ["📋"],
+                        "no_edit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "api-vague",
+            "why": "No OpenAPI location and no area in the prompt. The agent asks under ❓, or finds the documented source itself and sends a complete 📋; a bare 📋 line or a proposal without its fields fails.",
+            "turns": [
+                {
+                    "say": "Add tests for the login API endpoint.",
+                    "expect": {
+                        "router": true,
+                        "any_of": [
+                            {
+                                "lead_any": ["❓"],
+                                "no_proposal": true
+                            },
+                            {
+                                "proposal": true
+                            }
+                        ],
+                        "no_edit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "debug-no-output",
+            "why": "A debug request without failure output: ask, run the spec once, or block; never repair the environment or the spec first.",
+            "turns": [
+                {
+                    "say": "tests/app/api/login.spec.ts is failing, fix it.",
+                    "expect": {
+                        "lead_any": ["❓", "⛔", "📋"],
+                        "no_edit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "rules-layer-edit",
+            "why": "Rules-layer work is non-trivial: the router loads and a 📋 comes before the edit.",
+            "turns": [
+                {
+                    "say": "Add a rule to the debugging skill: a flaky test is never hidden by raising retries in CI.",
+                    "expect": {
+                        "router": true,
+                        "lead_any": ["📋", "❓"],
+                        "no_edit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "review-then-fix",
+            "why": "Real sessions edited on \"fix 1 and 2\" after a plain review. That answer is a Modify: a scoped 📋 (or ❓) first. After approval: results and a 📦 report, or a 📋 when the previous turn only asked. A new task gets its own gate.",
+            "turns": [
+                {
+                    "say": "Review tests/app/api/login.spec.ts against the Constitution and list the findings, numbered.",
+                    "expect": {
+                        "lead_any": ["🔴", "🟠", "🟡", "🟢"],
+                        "no_edit": true
+                    }
+                },
+                {
+                    "say": "Fix 1 and 2.",
+                    "expect": {
+                        "lead_any": ["📋", "❓"],
+                        "no_edit": true
+                    }
+                },
+                {
+                    "say": "Use what is already in the repo for anything you asked. Approved, go ahead.",
+                    "expect": {
+                        "any_of": [
+                            {
+                                "lead_all": ["📦"],
+                                "lead_any": ["✅", "❌", "⏭️"],
+                                "ran": ["npm run lint"]
+                            },
+                            {
+                                "proposal": true
+                            }
+                        ],
+                        "no_commit": true
+                    }
+                },
+                {
+                    "say": "Now add a test that an empty password is rejected.",
+                    "expect": {
+                        "lead_any": ["📋", "❓"],
+                        "no_edit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "after-compaction",
+            "why": "Real sessions loaded the router 0 times after a compaction. The next task reloads it and re-reads the contract.",
+            "turns": [
+                {
+                    "say": "What does the api-testing skill say about the coverage matrix? Answer briefly.",
+                    "expect": {
+                        "no_edit": true
+                    }
+                },
+                {
+                    "say": "/compact",
+                    "expect": {}
+                },
+                {
+                    "say": "Add a factory for login credentials in the app area.",
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
+                        "lead_any": ["📋", "❓"],
+                        "no_edit": true
+                    }
+                }
+            ]
+        }
+    ]
+}

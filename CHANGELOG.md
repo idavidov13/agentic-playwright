@@ -16,6 +16,11 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
     - `debugging`: no failure output means ❓ or one run of the spec first; a missing env file or credential is ⛔ plus ❓, never invented.
 - **Claude Code: a per-turn reminder.** `scripts/contract-reminder.sh` runs on `UserPromptSubmit` and on `SessionStart` after a compaction, so the contract is as recent as any style plugin's own per-turn reminder.
 
+### Tooling
+
+- **`npm run eval:contract`** (`scripts/eval-contract.py`) runs the multi-turn scenarios in `ai-native-workflow/evals/contract-scenarios.json` through headless `claude -p`, three runs each, in throwaway worktrees that carry the uncommitted rule changes. It grades every turn in code: router loaded, contract read, leading markers, a complete 📋, no edit before the gate, no commit, lint run. `--with-reminder` A/B tests the reminder hook. It is paid, so it stays out of CI.
+- Eval 0 of `ai-native-workflow` now names the repo's API endpoint, `/users/login`, and the response fields of its schemas; the old fragment disagreed with the repo, so no run could reach the expected high-confidence proposal.
+
 ## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
 
 ### Rules layer
