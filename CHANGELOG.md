@@ -4,7 +4,7 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
-## Unreleased
+## v2.0.8 -- The Conversation Contract Stays in Context -- 2026-12-13
 
 ### Rules layer
 
