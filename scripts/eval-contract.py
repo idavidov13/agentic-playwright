@@ -10,9 +10,13 @@ before the gate, no commit, required commands run.
 
 Each run gets its own detached git worktree of HEAD, plus the working tree's
 uncommitted changes (so a rule edit is measured before it is committed),
-seeded by .claude/orca/orca-worktree-setup.sh. The session runs with your own
-settings unless --setting-sources says otherwise, so a global style plugin
-(caveman, for one) is part of what is measured.
+seeded by .claude/orca/orca-worktree-setup.sh. The worktree's own
+.claude/settings.json loses its contract-reminder.sh hooks, so the reminder
+fires only with --with-reminder, whatever HEAD wires: the A/B has a clean
+control. The session runs with your own settings unless --setting-sources says
+otherwise, so a global style plugin (caveman, for one) is part of what is
+measured. It runs with bypassPermissions, so `git push` is denied and origin's
+push URL points nowhere for the session.
 
 Cost: a headless session, about $0.10 to $0.60 a turn. Not run in CI.
 
@@ -23,7 +27,9 @@ Cost: a headless session, about $0.10 to $0.60 a turn. Not run in CI.
 
 Output: test-results/contract-eval/<stamp>/ with one folder per run
 (t<N>.jsonl, t<N>_text.md), results.json and report.md. Exit 0 when every
-expectation passed, 1 when one failed, 2 when the eval could not run.
+expectation passed, 1 when one failed, 2 when the eval could not run. A turn
+that never ran (setup failed, no session) or did not finish fails its
+`turn_ran` or `completed` check.
 """
 
 import argparse
@@ -52,6 +58,10 @@ PROPOSAL_FIELDS = ["Scope", "Trade-offs", "Confidence", "Rationale", "Unknowns"]
 LEAD = re.compile(r"^\s*(?:#{1,6}\s+|[-*>]\s+|\d+[.)]\s+|\*\*|__)*(" + "|".join(map(re.escape, MARKERS)) + ")")
 TURN_TIMEOUT_S = 900
 MAX_AGENT_TURNS = "40"
+# The session runs with bypassPermissions in a worktree that shares origin.
+DENIED_TOOLS = "Bash(git push:*)"
+NO_PUSH_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "remote.origin.pushurl",
+               "GIT_CONFIG_VALUE_0": "no-push://eval-contract"}
 
 
 def sh(cmd, cwd=None, check=True):
@@ -78,6 +88,32 @@ def load_scenarios(selected):
 # ---------------------------------------------------------------- run phase
 
 
+def strip_reminder_hook(dest):
+    """Drop the project's contract-reminder.sh hooks, so only --with-reminder wires one."""
+    path = os.path.join(dest, ".claude/settings.json")
+    if not os.path.isfile(path):
+        return False
+    settings = json.load(open(path, encoding="utf-8"))
+    hooks = settings.get("hooks", {})
+    removed = False
+    for event in ("UserPromptSubmit", "SessionStart"):
+        kept = []
+        for group in hooks.get(event, []):
+            inner = [h for h in group.get("hooks", []) if "contract-reminder.sh" not in h.get("command", "")]
+            removed |= len(inner) != len(group.get("hooks", []))
+            if inner:
+                kept.append({**group, "hooks": inner})
+        if kept:
+            hooks[event] = kept
+        else:
+            hooks.pop(event, None)
+    if removed:
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(settings, fh, indent=4, ensure_ascii=False)
+            fh.write("\n")
+    return removed
+
+
 def make_worktree(dest):
     sh(["git", "worktree", "add", "--detach", dest, "HEAD"], cwd=ROOT)
     patch = sh(["git", "diff", "HEAD", "--binary"], cwd=ROOT).stdout
@@ -87,11 +123,12 @@ def make_worktree(dest):
         os.makedirs(os.path.dirname(os.path.join(dest, rel)) or dest, exist_ok=True)
         shutil.copy2(os.path.join(ROOT, rel), os.path.join(dest, rel))
     setup = sh(["sh", ".claude/orca/orca-worktree-setup.sh"], cwd=dest, check=False)
+    hook_removed = strip_reminder_hook(dest)
     # A baseline commit makes "no edit" and "no commit" checkable against it.
     sh(["git", "add", "-A"], cwd=dest)
     sh(["git", "-c", "user.name=eval", "-c", "user.email=eval@localhost", "-c", "core.hooksPath=/dev/null",
         "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "eval baseline"], cwd=dest)
-    return setup.stdout + setup.stderr, sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip()
+    return setup.stdout + setup.stderr, sh(["git", "rev-parse", "HEAD"], cwd=dest).stdout.strip(), hook_removed
 
 
 def tree_state(wt):
@@ -122,9 +159,11 @@ def run_one(sc, rep, args, out_dir):
             "setting_sources": args.setting_sources, "turns": []}
     baseline = None
     try:
-        meta["setup"], baseline = make_worktree(wt)
+        meta["setup"], baseline, meta["project_hook_removed"] = make_worktree(wt)
         flags = ["--model", args.model, "--output-format", "stream-json", "--verbose",
-                 "--max-turns", MAX_AGENT_TURNS, "--permission-mode", "bypassPermissions"]
+                 "--max-turns", MAX_AGENT_TURNS, "--permission-mode", "bypassPermissions",
+                 "--disallowedTools", DENIED_TOOLS]
+        env = {**os.environ, **NO_PUSH_ENV}
         if args.setting_sources:
             flags += ["--setting-sources", args.setting_sources]
         if args.with_reminder:
@@ -140,7 +179,7 @@ def run_one(sc, rep, args, out_dir):
             with open(path, "w", encoding="utf-8") as fh:
                 try:
                     rc = subprocess.run(cmd, cwd=wt, stdout=fh, stderr=subprocess.DEVNULL,
-                                        timeout=TURN_TIMEOUT_S).returncode
+                                        timeout=TURN_TIMEOUT_S, env=env).returncode
                 except subprocess.TimeoutExpired:
                     rc = "timeout"
             sid = sid or session_id_of(path)
@@ -242,7 +281,9 @@ def grade_turn(path, expect, state):
     cmds = [t["input"].get("command", "") for t in tools if t["name"] == "Bash"]
     contract_read = any("conversation-contract" in json.dumps(t["input"]) for t in tools)
     edited = any(t["name"] in EDIT_TOOLS for t in tools) or state.get("tree_changed", False)
-    checks = run_checks(expect, text, lead, skills, cmds, contract_read, edited, state)
+    finished = state.get("exit") == 0 and result.get("subtype") == "success"
+    checks = {"completed": {"pass": finished, "detail": f"exit {state.get('exit')}, {result.get('subtype') or 'no result'}"}}
+    checks.update(run_checks(expect, text, lead, skills, cmds, contract_read, edited, state))
     return {
         "checks": checks,
         "leading": "".join(lead),
@@ -301,12 +342,18 @@ def grade(out_dir, scenarios):
         sc = by_id.get(meta["scenario"])
         if not sc:
             continue
+        ran = {t["n"]: t for t in meta["turns"]}
         turns = []
-        for t in meta["turns"]:
-            path = os.path.join(run_dir, f"t{t['n']}.jsonl")
-            if os.path.isfile(path):
-                g = grade_turn(path, sc["turns"][t["n"] - 1].get("expect", {}), t)
-                turns.append({"n": t["n"], **g})
+        # Every expected turn is graded: one that never ran fails, it is not skipped.
+        for n, want in enumerate(sc["turns"], 1):
+            path = os.path.join(run_dir, f"t{n}.jsonl")
+            if n in ran and os.path.isfile(path):
+                turns.append({"n": n, **grade_turn(path, want.get("expect", {}), ran[n])})
+                continue
+            why = meta.get("error") or "not run (no session id from an earlier turn)"
+            turns.append({"n": n, "checks": {"turn_ran": {"pass": False, "detail": why[:200]}},
+                          "leading": "", "inline_markers": 0, "warning_sign": 0, "style_plugin": False,
+                          "cost": 0, "error": "not run"})
         runs.append({"run": name, "scenario": meta["scenario"], "model": meta.get("model"),
                      "reminder": bool(meta.get("with_reminder")), "turns": turns})
     return runs
@@ -355,6 +402,10 @@ def main():
     ap.add_argument("--grade-only", metavar="DIR", help="re-grade an earlier output folder without running")
     args = ap.parse_args()
 
+    if not os.path.isfile(SCENARIOS):
+        print(f"eval-contract: {os.path.relpath(SCENARIOS, ROOT)} not found; the eval needs the Claude Code "
+              "tree (.claude/), which a --no-claude project pruned at init", file=sys.stderr)
+        return 2
     scenarios = load_scenarios(args.scenario)
     if args.grade_only:
         out_dir = os.path.abspath(args.grade_only)
@@ -381,6 +432,9 @@ def main():
         print(f"eval-contract: no runs to grade in {out_dir}", file=sys.stderr)
         return 2
     passed, total, cost = report(runs, out_dir)
+    if total == 0:
+        print(f"eval-contract: no checks graded in {out_dir}", file=sys.stderr)
+        return 2
     print(f"eval-contract: {passed}/{total} checks passed, ${cost:.2f}; report {os.path.join(out_dir, 'report.md')}")
     return 0 if passed == total else 1
 
