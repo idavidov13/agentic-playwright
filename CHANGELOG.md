@@ -4,6 +4,18 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
+## Unreleased
+
+### Rules layer
+
+- **The conversation contract stays in context.** An evaluation of 135 real turns found `ai-native-workflow` loaded on 5% of them: 30% of first tasks, 2% of later ones, none after a compaction. Headless runs that were made to load the skill and the contract kept it on every turn. The fixes put the contract where it is read:
+    - `AGENTS.md` gains an **Approve** and a **Reply** line: what approves an edit, and the one-line marker legend. Its cap goes from 800 to 900 words.
+    - **Proceed** covers rules, docs and review-fix work, each new task in a session, and the turn after a compaction.
+    - The contract gains "What counts as approval": "fix 1 and 2" after a plain review, a multiple-choice answer, a port to another repo and a new task each get their own 📋. It also says that a terse output style (caveman, for one) shapes prose only.
+    - `ai-native-workflow` reads the contract before its first reply, not "in Phase 3 or 5". Its description names rules, docs, scripts, releases and review fixes. The "Just do it" session extension is gone, since the contract already says substantive work runs the phases.
+    - `debugging`: no failure output means ❓ or one run of the spec first; a missing env file or credential is ⛔ plus ❓, never invented.
+- **Claude Code: a per-turn reminder.** `scripts/contract-reminder.sh` runs on `UserPromptSubmit` and on `SessionStart` after a compaction, so the contract is as recent as any style plugin's own per-turn reminder.
+
 ## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
 
 ### Rules layer

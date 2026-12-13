@@ -1,6 +1,6 @@
 ---
 name: ai-native-workflow
-description: Use first on every non-trivial task (adding tests, page objects, factories or env vars, renaming enums, debugging, refactoring, multi-skill changes) and when asked how to work with AI here or which skill applies. Not for a one-line fix, typo or single import (direct mode, see Critical).
+description: Use first on every non-trivial task and again for each new task in a session: tests, page objects, factories, env vars, enums, debugging, refactoring, review fixes, and edits to skills, rules, docs, scripts or releases; how to work with AI here. Not for a one-line fix, typo or single import.
 ---
 
 # AI-Native Workflow
@@ -12,7 +12,7 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 - **Refuse placeholders.** Guessed selectors, unverified message strings, made-up enum values, secret-shaped strings and `TODO` skeletons are placeholders; re-explore or ask.
 - **Verify the premise before any edit.** Open the cited file and confirm the defect is there; a mismatch is reported, not fixed.
 - **This skill routes; the leaf skills own the rules.** Load one skill at a time, in the table's order; never restate or override a leaf skill's Critical block.
-- **No edit before Phase 4 and the human gate.** Direct mode (one-line fix, typo, single import) skips the phases: apply, then report. "Just do it" extends direct mode to trivial work for the session only.
+- **No edit before Phase 4 and the human gate.** Direct mode (one-line fix, typo, single import) skips the phases: apply, then report.
 
 ## Procedure
 
@@ -57,4 +57,4 @@ description: Use first on every non-trivial task (adding tests, page objects, fa
 
 ## References
 
-- `references/conversation-contract.md`: open in Phase 3 or 5: primary inputs, reply markers, gate outcomes.
+- `references/conversation-contract.md`: read before your first reply and after a compaction: primary inputs, approval, reply markers, gate outcomes.

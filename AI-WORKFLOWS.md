@@ -63,7 +63,7 @@ Phase 4's proposal **must** carry a 1-10 confidence — the number gates whether
 
 ### Reply Markers
 
-The 📋 is a reply marker. Each block of an agent's chat reply (question, proposal, gate, refusal, note, verify result, final report) leads with one, so you find it at a glance. The legend lives in **one place**, the "Reply markers" section of `conversation-contract.md`, for [Claude Code](.claude/skills/ai-native-workflow/references/conversation-contract.md#reply-markers) or [other agents](.agents/skills/ai-native-workflow/references/conversation-contract.md#reply-markers), depending on which skill tree is installed. A direct-mode reply does not load the skill and carries none.
+The 📋 is a reply marker. Each block of an agent's chat reply (question, proposal, gate, refusal, note, verify result, final report) leads with one, so you find it at a glance. The legend lives in **one place**, the "Reply markers" section of `conversation-contract.md`, for [Claude Code](.claude/skills/ai-native-workflow/references/conversation-contract.md#reply-markers) or [other agents](.agents/skills/ai-native-workflow/references/conversation-contract.md#reply-markers), depending on which skill tree is installed. The Reply line of `AGENTS.md` carries the one-line form, so every agent has it without loading the skill, a direct-mode reply included. A terse output style (a caveman-like plugin) shapes the prose, never the markers or the block fields; the contract's "What counts as approval" section says which answers approve an edit.
 
 ### Routing — intent → first skill
 
