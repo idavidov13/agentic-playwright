@@ -121,7 +121,16 @@ const config = [
     {
         files: ['tests/**/*.ts', 'tests/**/*.tsx'],
         plugins: { quarantine: { rules: { annotation: quarantine } } },
-        rules: { 'quarantine/annotation': 'error' },
+        // `// FIXME: pending <bug>` passes while a test is written, so the
+        // agent never stops for a ticket that does not exist yet. The commit
+        // (.husky/pre-commit) and CI (lint.yml) set LINT_COMMIT=1: there the
+        // ticket URL is required.
+        rules: {
+            'quarantine/annotation': [
+                'error',
+                { allowPendingTicket: process.env.LINT_COMMIT !== '1' },
+            ],
+        },
     },
 ];
 

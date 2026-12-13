@@ -7,14 +7,14 @@ description: Use when a Playwright test fails, flakes or times out, when `Schema
 
 ## Critical
 
-- **Read the failure message before touching code.** Note the test, failed call, expected and received values, and line.
-- **Never suppress a failure.** No `test.skip` without `// FIXME: <ticket-url>` or an approved quarantine, no loosened assertion or schema, no timeout bump, no `try/catch` around `expect`. A response that disagrees with the documented contract follows the `api-testing` protocol.
-- **Never add `page.waitForTimeout(...)` to fix timing.** Use a web-first assertion or `page.waitForResponse(...)` in the page-object action.
-- **Never ship a fix you could not reproduce.** Reproduce locally or replay the CI artifacts first.
+- **Read the failure output before touching code or env.** None given: ❓ ask, or run the spec once. Missing env file or credential: ⛔ plus ❓, never invented.
+- **Never suppress a failure.** No `test.skip` without `// FIXME: <ticket-url>` (`pending <the bug>` until filed) or an approved quarantine, no loosened assertion or schema, no timeout bump, no `try/catch` around `expect`. A contract disagreement follows the `api-testing` protocol.
+- **Never add `page.waitForTimeout(...)` for timing.** Use a web-first assertion or `page.waitForResponse(...)` in the page-object action.
+- **Never ship a fix you could not reproduce** locally or from the CI artifacts.
 - **Traces exist only after a retry.** `trace: 'on-first-retry'` with `retries: 0` locally means no trace; run with `--trace on` or use UI Mode.
-- **Unresolved flakes**: investigate, propose quarantine for human approval; see `references/quarantine.md`.
+- **Unresolved flakes**: investigate, propose quarantine for human approval (`references/quarantine.md`).
 - **A flake fix needs 5 consecutive green runs** of the affected file with `--workers=1 --retries=0`.
-- **Never commit `test.only`**; narrow with a file path or `--grep`. After every fix, `npm run lint` and the affected file must be green.
+- **Never commit `test.only`**; narrow with a file path or `--grep`; step 6 re-runs lint and the file.
 
 ## Procedure
 

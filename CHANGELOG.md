@@ -4,6 +4,27 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
+## v2.0.8 -- The Conversation Contract Stays in Context -- 2026-12-13
+
+### Rules layer
+
+- **The conversation contract stays in context.** An evaluation of 135 real turns found `ai-native-workflow` loaded on 5% of them: 30% of first tasks, 2% of later ones, none after a compaction. Headless runs that were made to load the skill and the contract kept it on every turn. The fixes put the contract where it is read:
+    - `AGENTS.md` gains an **Approve** and a **Reply** line: what approves an edit, and the one-line marker legend. Its cap goes from 800 to 900 words.
+    - **Proceed** covers rules, docs and review-fix work, each new task in a session, and the turn after a compaction.
+    - The contract gains "What counts as approval": "fix 1 and 2" after a plain review, a multiple-choice answer, a port to another repo and a new task each get their own 📋. It also says that a terse output style (caveman, for one) shapes prose only.
+    - `ai-native-workflow` reads the contract before its first reply, not "in Phase 3 or 5". Its description names rules, docs, scripts, releases and review fixes. The "Just do it" session extension is gone, since the contract already says substantive work runs the phases.
+    - `debugging`: no failure output means ❓ or one run of the spec first; a missing env file or credential is ⛔ plus ❓, never invented.
+- **A bug found while writing a test no longer stops for a ticket URL.** The agent runs the finished test once without the skip, marks it `// FIXME: pending <the bug>` and reports a draft bug report under 🔴: request, documented and observed status and body, the test that reproduces it. `api-testing`, `debugging`, `quarantine.md` and the reviewer checklists changed together. A quarantine's `issue=` stays optional.
+- **Claude Code: a per-turn reminder.** `scripts/contract-reminder.sh` runs on `UserPromptSubmit` and on `SessionStart` after a compaction, so the contract is as recent as any style plugin's own per-turn reminder.
+
+### Tooling
+
+- **The ticket URL is required at commit, not while a test is written.** `quarantine/annotation` gains `allowPendingTicket`: `npm run lint` accepts `// FIXME: pending <the bug>` above a contract skip, while `.husky/pre-commit` and the CI lint job set `LINT_COMMIT=1`, under which it fails with "file the bug and replace `pending` with its URL".
+- **`npm run eval:contract`** (`scripts/eval-contract.py`) runs the multi-turn scenarios in `ai-native-workflow/evals/contract-scenarios.json` through headless `claude -p`, three runs each, in throwaway worktrees that carry the uncommitted rule changes. It grades every turn in code: router loaded, contract read, leading markers, a complete 📋, no edit before the gate, no commit, lint run. `--with-reminder` A/B tests the reminder hook: each worktree drops the project's own reminder hook first, so the control arm has none. A turn that never ran or did not finish fails, and a run with nothing graded exits 2. Sessions run with `git push` denied and origin's push URL pointed nowhere. A project without `.claude/` gets a clear exit 2. It is paid, so it stays out of CI.
+- **`check:agents-md` keeps the contract's short forms whole.** Every marker of the legend in `conversation-contract.md` must appear in the `AGENTS.md` Reply line and in `scripts/contract-reminder.sh`; pre-commit and `skill-lint.yml` run it when the reminder changes.
+- **`pr-reviewer`'s `verify-changed.sh` lints with `LINT_COMMIT=1`**, as CI does, so a `// FIXME: pending` skip is a review finding, not a later CI failure.
+- Eval 0 of `ai-native-workflow` now names the repo's API endpoint, `/users/login`, and the response fields of its schemas; the old fragment disagreed with the repo, so no run could reach the expected high-confidence proposal.
+
 ## v2.0.7 -- Reply Markers Render as Emoji, Mark Only Their Blocks -- 2026-12-12
 
 ### Rules layer

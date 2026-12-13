@@ -53,7 +53,9 @@ Rules for every agent in this repository. Skills hold the detail; load the one t
 
 ## Workflow
 
-- **Proceed**: load `ai-native-workflow` first on every non-trivial task; it routes, explores and stops at a confidence-scored proposal before any edit. One-line fix, typo or single import: direct mode, verify the premise, apply, report.
+- **Proceed**: load `ai-native-workflow` first on every non-trivial task, rules, docs and review fixes included, and again for each new task in a session and after a compaction; it routes, explores and stops at a confidence-scored proposal before any edit. One-line fix, typo or single import: direct mode, verify the premise, apply, report.
+- **Approve**: only a human answer to a 📋 proposal approves an edit. "Fix 1 and 2" after a review, a multiple-choice answer or a port to another repo gets its own 📋 first.
+- **Reply**: each block leads with its marker: ❓ question, 📋 proposal, 🚦 gate, ⛔ blocked, 🔴 🟠 🟡 🟢 note, ✅ ❌ ⏭️ result, 📦 report. A terse style shapes prose only, never markers or block fields.
 - **Verify**: `npm run lint`, then `npx playwright test <affected files>`; red means `debugging`, never a loosened test; quarantine needs human approval, owner and expiry.
 - **Commit**: ask first; one verified task per commit, Conventional Commit subject; never `test.only` or a real env file.
 

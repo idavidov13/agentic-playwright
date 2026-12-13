@@ -1,6 +1,6 @@
 # Conversation contract
 
-What the human and the agent owe each other at Phases 3 and 5 of `ai-native-workflow`, and how each reply is marked.
+What the human and the agent owe each other in every reply of `ai-native-workflow`, and how each reply is marked. Read it before the first reply of a task and again after a compaction.
 
 ## Primary inputs per intent
 
@@ -31,6 +31,18 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 | Modify  | Re-emit Phase 4 with the modification; re-explore only what the modification needs.                 |
 | Reject  | Phase 3 with the stated gap as the new evidence target; the same plan is never re-emitted reworded. |
 
+## What counts as approval
+
+Approval is a human answer to a 📋 proposal. Each of these is not, and gets its own 📋 before an edit:
+
+- "Fix 1 and 2" or "implement all findings" after a review or a plan that carried no 📋: re-emit Phase 4 scoped to those items, as a Modify.
+- An answer to a multiple-choice question: it settles one decision; the 📋 still comes before the edit.
+- A port of approved changes to another repository or branch: a new scope.
+- A new task later in the same session: Phase 1 again, however much was approved before it.
+- A question such as "what do you think?" or "should we?": answer it; an edit waits for a 📋.
+
+A compaction drops the loaded skills and this file from context: load `ai-native-workflow` and read this file again before the next reply.
+
 ## Direct mode
 
 - Trivial work only: a one-line fix, an obvious typo, a single import. Substantive changes run the eight phases even after "just do it".
@@ -38,7 +50,7 @@ Optional for an API test: a scenario list, or a priority list with a cut-off. Gi
 
 ## Reply markers
 
-Each block of a kind below leads with its marker, so the human finds it at a glance; other prose carries none. This table is the only legend.
+Each block of a kind below leads with its marker, so the human finds it at a glance; other prose carries none. This table is the full legend; the Reply line of `AGENTS.md` is its one-line form.
 
 | Marker      | Reply block                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------- |
@@ -55,4 +67,5 @@ Each block of a kind below leads with its marker, so the human finds it at a gla
 - A 📋 proposal ends the reply: no 🚦 after it.
 - A verify block marks each result line with ✅ ❌ or ⏭️, not its heading.
 - No ⚠ marker: a warning is a 🔴 or 🟠 note.
+- A terse output style (a caveman-like plugin, a "be brief" instruction) shapes prose only. The markers, the five 📋 fields, each ❓ question, each ✅ ❌ ⏭️ line and the 📦 report stay whole; Trade-offs and Unknowns are content, not hedging.
 - The ✅ ❌ ➖ verdicts of the `pr-reviewer` checklist are cell values and counts, not markers.
