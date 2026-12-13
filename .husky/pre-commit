@@ -2,7 +2,9 @@
 # aborts the commit" true when it is run directly (core.hooksPath=.husky).
 set -e
 
-npx lint-staged
+# LINT_COMMIT=1: a `// FIXME: pending` skip passes `npm run lint` while a test
+# is written; a commit needs the ticket URL in its place (eslint.config.mts).
+LINT_COMMIT=1 npx lint-staged
 
 # Every gate below reads a known set of files; it runs only when one of
 # them is staged (added, modified, copied, renamed or deleted: a deleted

@@ -1415,7 +1415,7 @@ What they amount to:
 
 - **One import point, injected page objects.** `test` and `expect` come from `fixtures/pom/test-options.ts`; page objects are fixtures, never `new SomePage(page)` in a spec.
 - **Sources of truth, not literals.** URLs and credentials from `process.env.*`, paths and messages from `enums/`, test content from factories and `test-data/static/`.
-- **Strict contracts.** `z.strictObject()` schemas built from the API document; a runtime mismatch is `test.skip` plus `// FIXME`, never a loosened schema.
+- **Strict contracts.** `z.strictObject()` schemas built from the API document; a runtime mismatch is `test.skip` plus `// FIXME: <ticket-url>`, never a loosened schema. Before the bug is filed, `// FIXME: pending <the bug>` passes `npm run lint`; the commit and CI require the URL.
 - **Explore before you generate.** The live app through `playwright-cli` before any page object or selector; the OpenAPI document before any API test.
 - **One tag per test, web-first assertions, no hard waits, lint clean, affected tests green before "done".**
 

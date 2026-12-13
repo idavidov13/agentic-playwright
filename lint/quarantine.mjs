@@ -7,7 +7,9 @@
  *     `quarantine` whose description holds `owner=@handle` and
  *     `until=YYYY-MM-DD`, also on `test.describe.*`;
  *   - a contract mismatch: `test.skip` with `// FIXME: <ticket-url>` on the
- *     line above.
+ *     line above. With `allowPendingTicket` (while a test is being written,
+ *     before the bug is filed) `// FIXME: pending <the bug in one line>`
+ *     passes too; without it, as at commit and in CI, it is reported.
  * The title is a string or a template literal (data-driven loops).
  *
  * Everything else is reported: a bare skip, the in-body forms
@@ -18,6 +20,7 @@
 const OWNER = /^@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const FIXME = /\bFIXME:\s*https?:\/\/\S+/;
+const PENDING = /\bFIXME:\s*pending\s+\S/;
 const FUNCTIONS = ['ArrowFunctionExpression', 'FunctionExpression'];
 
 const property = (object, key) =>
@@ -104,15 +107,24 @@ const target = (callee, runners) => {
 export default {
     meta: {
         type: 'problem',
-        schema: [],
+        schema: [
+            {
+                type: 'object',
+                properties: { allowPendingTicket: { type: 'boolean' } },
+                additionalProperties: false,
+            },
+        ],
         messages: {
             quarantine:
                 'Use a declaration with a quarantine annotation containing owner=@handle and a valid until=YYYY-MM-DD, or document a contract skip with // FIXME: <ticket-url>.',
             owner: 'The quarantine annotation needs owner=@handle, a GitHub handle a human approved.',
             until: 'The quarantine annotation needs until=YYYY-MM-DD, a real calendar date a human approved.',
+            pending:
+                'A pending ticket passes while the test is written, not at commit or in CI: file the bug and replace `pending` with its URL (// FIXME: <ticket-url>).',
         },
     },
     create(context) {
+        const allowPending = context.options[0]?.allowPendingTicket ?? false;
         const runners = new Set(['test']);
         return {
             ImportSpecifier(node) {
@@ -126,16 +138,20 @@ export default {
                 const declared = !found.runtime && isTitle(title);
                 const messageId = declared ? problem(details) : 'quarantine';
                 if (!messageId) return;
-                if (
+                const comments =
                     declared &&
                     found.kind === 'skip' &&
                     !found.group &&
-                    FUNCTIONS.includes(node.arguments.at(-1)?.type) &&
-                    context.sourceCode
-                        .getCommentsBefore(node.parent)
-                        .some((comment) => FIXME.test(comment.value))
-                )
+                    FUNCTIONS.includes(node.arguments.at(-1)?.type)
+                        ? context.sourceCode.getCommentsBefore(node.parent)
+                        : [];
+                if (comments.some((comment) => FIXME.test(comment.value)))
                     return;
+                if (comments.some((comment) => PENDING.test(comment.value))) {
+                    if (!allowPending)
+                        context.report({ node, messageId: 'pending' });
+                    return;
+                }
                 context.report({ node, messageId });
             },
         };

@@ -24,6 +24,8 @@ on:
 jobs:
     eslint:
         runs-on: ubuntu-latest
+        env:
+            LINT_COMMIT: 1 # a `// FIXME: pending` skip fails here (eslint.config.mts)
         steps:
             - uses: actions/checkout@v7
               with:

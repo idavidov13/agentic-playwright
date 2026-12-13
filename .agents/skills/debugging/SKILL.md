@@ -8,7 +8,7 @@ description: Use when a Playwright test fails, flakes or times out, when `Schema
 ## Critical
 
 - **Read the failure output before touching code or env.** None given: ❓ ask, or run the spec once. Missing env file or credential: ⛔ plus ❓, never invented.
-- **Never suppress a failure.** No `test.skip` without `// FIXME: <ticket-url>` or an approved quarantine, no loosened assertion or schema, no timeout bump, no `try/catch` around `expect`. A response that disagrees with the documented contract follows the `api-testing` protocol.
+- **Never suppress a failure.** No `test.skip` without `// FIXME: <ticket-url>` (`pending <the bug>` until filed) or an approved quarantine, no loosened assertion or schema, no timeout bump, no `try/catch` around `expect`. A contract disagreement follows the `api-testing` protocol.
 - **Never add `page.waitForTimeout(...)` for timing.** Use a web-first assertion or `page.waitForResponse(...)` in the page-object action.
 - **Never ship a fix you could not reproduce** locally or from the CI artifacts.
 - **Traces exist only after a retry.** `trace: 'on-first-retry'` with `retries: 0` locally means no trace; run with `--trace on` or use UI Mode.

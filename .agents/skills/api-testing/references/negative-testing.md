@@ -121,6 +121,8 @@ For documented query parameters (pagination, filters, sorting) compose the query
 
 The API answers 500 where the contract documents 422. The test stays as the contract says, skipped, with the ticket; it is complete, so it runs green once the API is fixed and the skip is removed. Same imports as the invalid-type loop.
 
+No ticket yet, the usual case while the test is being written: do not stop to ask for one. Run the finished test once without the skip, then mark it `// FIXME: pending spec 422, API 500`. `npm run lint` passes the pending form; the commit and CI do not, so the human files the bug from your report and puts the URL in its place. The 🔴 note carries the draft bug report: method and path, request body, the status and body the contract documents, the status and body observed, and the test title and file that reproduce it.
+
 ```typescript
 // FIXME: <ticket-url> spec 422, API 500
 test.skip(

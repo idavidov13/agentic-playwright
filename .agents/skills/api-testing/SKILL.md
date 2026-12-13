@@ -19,7 +19,7 @@ description: Use when writing or updating an API spec under tests/**/api/**, pla
     ```
 
 - A test with more than one API call wraps each call in its own `test.step()`, assertions inside.
-- Never change an expected status, loosen a schema or drop a test: keep it as the contract says, in `test.skip` with `// FIXME: <ticket-url>`. 422 where the spec says 400 is a mismatch; only a human confirming a stale spec changes it. Example: `references/negative-testing.md` → "Contract mismatch".
+- Never change an expected status, loosen a schema or drop a test: keep it as the contract says, in `test.skip` with `// FIXME: <ticket-url>`. No ticket yet: never ask for one; run the test once unskipped, write `// FIXME: pending <the bug>` and report the evidence under 🔴. The commit needs the URL. 422 where the spec says 400 is a mismatch; only a human confirming a stale spec changes it. Example: `references/negative-testing.md` → "Contract mismatch".
 
 - Every request-body endpoint gets an empty-body test, a per-field omission loop and a per-field invalid-type `for...of` loop over the `INVALID_*` arrays; never empty-body-only.
 - Always fuzz path parameters with the invalid-format loop, documented or not.

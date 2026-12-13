@@ -77,6 +77,33 @@ const invalid = [
     ].map((value) => [`test.fixme('bad date', ${value}, () => {});`, 'until']),
 ].map(([code, messageId]) => ({ code, errors: [{ messageId }] }));
 
+// A pending ticket: allowed while a test is written, reported at commit and in CI.
+const pending = '// FIXME: pending spec 422, API 500';
+const allowPending = [{ allowPendingTicket: true }];
+valid.push(
+    ...[
+        `${pending}\ntest.skip('contract', { tag: '@api' }, async () => {});`,
+        `for (const value of [1]) {\n${pending}\ntest.skip(\`rejects \${value}\`, async () => {});\n}`,
+        `${fixme}\ntest.skip('contract', () => {});`,
+    ].map((code) => ({ code, options: allowPending }))
+);
+invalid.push(
+    ...[
+        `${pending}\ntest.skip('contract', { tag: '@api' }, async () => {});`,
+        `${pending}\ntest.skip(\`contract\`, () => {});`,
+    ].map((code) => ({ code, errors: [{ messageId: 'pending' }] })),
+    ...[
+        // `pending` needs the bug in one line, and documents a contract skip only.
+        "// FIXME: pending\ntest.skip('contract', () => {});",
+        `${pending}\ntest.fixme('flaky', () => {});`,
+        `${pending}\ntest.describe.skip('group', () => {});`,
+    ].map((code) => ({
+        code,
+        options: allowPending,
+        errors: [{ messageId: 'quarantine' }],
+    }))
+);
+
 // Espree is the default parser; the project lints tests/** with the TypeScript one.
 for (const languageOptions of [{ ecmaVersion: 2022 }, { parser: tsParser }])
     new RuleTester({ languageOptions }).run('quarantine', rule, {

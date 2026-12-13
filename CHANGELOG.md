@@ -14,10 +14,12 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
     - The contract gains "What counts as approval": "fix 1 and 2" after a plain review, a multiple-choice answer, a port to another repo and a new task each get their own 📋. It also says that a terse output style (caveman, for one) shapes prose only.
     - `ai-native-workflow` reads the contract before its first reply, not "in Phase 3 or 5". Its description names rules, docs, scripts, releases and review fixes. The "Just do it" session extension is gone, since the contract already says substantive work runs the phases.
     - `debugging`: no failure output means ❓ or one run of the spec first; a missing env file or credential is ⛔ plus ❓, never invented.
+- **A bug found while writing a test no longer stops for a ticket URL.** The agent runs the finished test once without the skip, marks it `// FIXME: pending <the bug>` and reports a draft bug report under 🔴: request, documented and observed status and body, the test that reproduces it. `api-testing`, `debugging`, `quarantine.md` and the reviewer checklists changed together. A quarantine's `issue=` stays optional.
 - **Claude Code: a per-turn reminder.** `scripts/contract-reminder.sh` runs on `UserPromptSubmit` and on `SessionStart` after a compaction, so the contract is as recent as any style plugin's own per-turn reminder.
 
 ### Tooling
 
+- **The ticket URL is required at commit, not while a test is written.** `quarantine/annotation` gains `allowPendingTicket`: `npm run lint` accepts `// FIXME: pending <the bug>` above a contract skip, while `.husky/pre-commit` and the CI lint job set `LINT_COMMIT=1`, under which it fails with "file the bug and replace `pending` with its URL".
 - **`npm run eval:contract`** (`scripts/eval-contract.py`) runs the multi-turn scenarios in `ai-native-workflow/evals/contract-scenarios.json` through headless `claude -p`, three runs each, in throwaway worktrees that carry the uncommitted rule changes. It grades every turn in code: router loaded, contract read, leading markers, a complete 📋, no edit before the gate, no commit, lint run. `--with-reminder` A/B tests the reminder hook. It is paid, so it stays out of CI.
 - Eval 0 of `ai-native-workflow` now names the repo's API endpoint, `/users/login`, and the response fields of its schemas; the old fragment disagreed with the repo, so no run could reach the expected high-confidence proposal.
 
