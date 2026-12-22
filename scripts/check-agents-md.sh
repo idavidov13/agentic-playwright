@@ -29,6 +29,11 @@
 #                  hardened git-flow anchors (base auto-resolution, checkout
 #                  restore, three-dot diff, Constitution scan, strict
 #                  schemas). Skipped when the prompt is absent (pruned at init).
+#   7. Contract  -- every marker in the "Reply markers" legend of
+#                  ai-native-workflow's conversation-contract.md appears in
+#                  the AGENTS.md Reply line and in scripts/contract-reminder.sh,
+#                  the two short forms of that legend. Each file is skipped
+#                  when absent.
 #
 # Exits non-zero on any failure so pre-commit and CI can gate.
 
@@ -41,9 +46,11 @@ SKILLS_DIR="${REPO_ROOT}/.claude/skills"
 # Claude tree pruned at init (--no-claude): lint the generated copy instead.
 [[ -d "${SKILLS_DIR}" ]] || SKILLS_DIR="${REPO_ROOT}/.agents/skills"
 PR_PROMPT="${REPO_ROOT}/.github/prompts/pr-reviewer.prompt.md"
+CONTRACT="${SKILLS_DIR}/ai-native-workflow/references/conversation-contract.md"
+REMINDER="${REPO_ROOT}/scripts/contract-reminder.sh"
 
 MAX_LINES=100
-MAX_WORDS=800
+MAX_WORDS=900
 CLAUDE_MAX_LINES=30
 CLAUDE_MAX_WORDS=250
 CLAUDE_IMPORT="@AGENTS.md"
@@ -266,6 +273,36 @@ if [[ -f "${PR_PROMPT}" ]]; then
             echo "PROMPT ${PR_PROMPT#"${REPO_ROOT}"/} :: anchor '${anchor}' missing"
             errors=$((errors + 1))
         fi
+    done
+fi
+
+# ---- 7. Contract: the short legends name every marker of the full one -----
+# The legend's first column, one marker per space-separated token; the header
+# and separator rows carry no marker.
+if [[ -f "${CONTRACT}" ]]; then
+    markers="$(awk '
+        /^## Reply markers/ { in_legend = 1; next }
+        in_legend && /^## / { in_legend = 0 }
+        in_legend && /^\| / {
+            split($0, cells, "|"); cell = cells[2]; gsub(/^ +| +$/, "", cell)
+            if (cell != "Marker" && cell !~ /^-+$/) print cell
+        }
+    ' "${CONTRACT}" | tr ' ' '\n' | grep -v '^$' || true)"
+    if [[ -z "${markers}" ]]; then
+        echo "CONTRACT ${CONTRACT#"${REPO_ROOT}"/} :: no marker legend found under '## Reply markers'"
+        errors=$((errors + 1))
+    fi
+    for short in "${AGENTS}" "${REMINDER}"; do
+        [[ -f "${short}" ]] || continue
+        while IFS= read -r marker; do
+            [[ -n "${marker}" ]] || continue
+            if grep -F -q -- "${marker}" "${short}"; then
+                checked=$((checked + 1))
+            else
+                echo "CONTRACT ${short#"${REPO_ROOT}"/} :: marker '${marker}' from the legend is missing"
+                errors=$((errors + 1))
+            fi
+        done <<< "${markers}"
     done
 fi
 

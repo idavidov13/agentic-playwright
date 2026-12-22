@@ -24,8 +24,10 @@ fi
 printf 'changed TypeScript files:\n%s\n\n' "$CHANGED"
 status=0
 
+# LINT_COMMIT=1 as in CI and pre-commit: a `// FIXME: pending` skip is a
+# finding at review time, not only once CI runs (eslint.config.mts).
 echo "== eslint"
-echo "$CHANGED" | xargs npx eslint --max-warnings 0 --no-warn-ignored || status=1
+echo "$CHANGED" | LINT_COMMIT=1 xargs npx eslint --max-warnings 0 --no-warn-ignored || status=1
 echo "== prettier"
 echo "$CHANGED" | xargs npx prettier --check || status=1
 
