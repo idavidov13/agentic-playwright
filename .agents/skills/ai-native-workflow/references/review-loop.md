@@ -12,6 +12,8 @@ Every non-trivial task that changed files, and a user's request to review uncomm
 
 Phase 7 red is fixed first (`debugging`); red work is never sent for review. A `test.skip` with `// FIXME` and an approved quarantine count as green and go under `Known deviations`.
 
+On a user's request, who reviews depends on who wrote the change. A session that wrote any of it hands off as below. A session that wrote none of it is a fresh context already: it spawns the shipped reviewer subagent, or where the harness ships none reviews per `pr-reviewer` `references/working-tree-mode.md` itself, with no second session.
+
 ## Starting the reviewer
 
 - **The harness ships the reviewer subagent** (Claude Code: `change-reviewer`): spawn it by name with the brief as its whole prompt; never another agent type, and never override its tools or model.
@@ -72,11 +74,11 @@ Pause the loop with a 🚦 block when:
 - a fix needs a change outside the approved scope;
 - the reviewer lets a disputed finding stand and the author still disagrees: escalate at once with both positions, do not spend rounds on it;
 - round 3 ends with a 🔴 or 🟠 open;
-- the change touches the reviewer's own rules (`pr-reviewer/**`, this file, the reviewer subagent's file): the reviewer raises it 🔴 and no ledger line closes it. Finish the other findings, then show the human that diff; the report lists the finding as open until they confirm.
+- the change touches the reviewer's own rules (`pr-reviewer/**`, this skill's `SKILL.md` and `references/**`, the reviewer subagent's file): the reviewer raises it 🔴 and no ledger line closes it. Finish the other findings, then show the human that diff; the report lists the finding as open until they confirm.
 
 ## Reviewer cannot run
 
-Subagent missing, model unavailable, an error, or no human to start a second session: report ⛔ "review not run" with the reason and ask how to proceed. Never present the change as reviewed, and never review it yourself instead.
+Subagent missing, model unavailable, an error, or no human to start a second session: report ⛔ "review not run" with the reason and ask how to proceed. Never present the change as reviewed, and, as its author, never review it yourself instead.
 
 ## Ledger in the report
 
