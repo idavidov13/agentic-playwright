@@ -8,6 +8,8 @@ The list is derived from the Constitution. It is the safety floor; the routed sk
 
 Reproduce this table in your working notes (not necessarily in the final report) and fill the Verdict + Evidence columns. Evidence = `file:line` or a one-line reason. Any ❌ must appear in the report at its tier. If you mark an item ➖, you are asserting the diff does not touch it — be sure.
 
+In working-tree mode, a `// FIXME: pending <bug>` skip the brief lists under `Known deviations` is ✅ on rows 10 and 32: the commit gate asks for the URL. Not listed: ❌.
+
 | #                              | Rule                                                                                                                                                                                                                                                                                                                                                           | Tier if violated | Verdict | Evidence |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------- | -------- |
 | **Imports & DI**               |

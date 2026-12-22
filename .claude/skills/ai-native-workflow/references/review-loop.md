@@ -10,7 +10,7 @@ Every non-trivial task that changed files, and a user's request to review uncomm
 - nothing changed on disk (exploration, an answer, a rejected proposal);
 - the agent is itself a subagent: the top-level session reviews the combined result once.
 
-Phase 7 red is fixed first (`debugging`); red work is never sent for review. A `test.skip` with `// FIXME` and an approved quarantine count as green and go under `Known deviations`.
+Phase 7 red is fixed first (`debugging`); red work is never sent for review. A `test.skip` with `// FIXME` (`pending <bug>` included, until the commit) and an approved quarantine count as green and go under `Known deviations`.
 
 On a user's request, who reviews depends on who wrote the change. A session that wrote any of it hands off as below. A session that wrote none of it is a fresh context already: it spawns the shipped reviewer subagent, or where the harness ships none reviews per `pr-reviewer` `references/working-tree-mode.md` itself, with no second session.
 
