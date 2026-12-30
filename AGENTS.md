@@ -55,7 +55,7 @@ Rules for every agent in this repository. Skills hold the detail; load the one t
 
 - **Proceed**: load `ai-native-workflow` first on every non-trivial task, rules, docs and review fixes included, and again for each new task in a session and after a compaction; it routes, explores and stops at a confidence-scored proposal before any edit. One-line fix, typo or single import: direct mode, verify the premise, apply, report.
 - **Approve**: only a human answer to a 📋 proposal approves an edit. "Fix 1 and 2" after a review, a multiple-choice answer or a port to another repo gets its own 📋 first.
-- **Reply**: each block leads with its marker: ❓ question, 📋 proposal, 🚦 gate, ⛔ blocked, 🔴 🟠 🟡 🟢 note, ✅ ❌ ⏭️ result, 📦 report. A terse style shapes prose only, never markers or block fields.
+- **Reply**: each block leads with its marker: ❓ question, 📋 proposal, 🚦 gate, ⛔ blocked, 🔴 🟠 🟡 🟢 note, ✅ ❌ ⏭️ result, 🛡️ review ledger, 📦 report. A terse style shapes prose only, never markers or block fields.
 - **Verify**: `npm run lint`, then `npx playwright test <affected files>`; red means `debugging`, never a loosened test; quarantine needs human approval, owner and expiry.
 - **Commit**: ask first; one verified task per commit, Conventional Commit subject; never `test.only` or a real env file.
 
@@ -78,7 +78,7 @@ Your harness loads skills from its native directory. Claude Code uses `.claude/s
 - `common-tasks`: a prompt template; the verification checklist.
 - `refactor-values`: changing an existing enum or static value.
 - `debugging`: a failing, flaky or slow test; a `ZodError`; CI-only red.
-- `pr-reviewer`: reviewing a named branch against the base.
+- `pr-reviewer`: reviewing a named branch or uncommitted work.
 - `skill-creator`: creating or improving a skill.
 
 ## Before you report done
@@ -86,4 +86,4 @@ Your harness loads skills from its native directory. Claude Code uses `.claude/s
 1. `npm run lint` clean; affected tests green; no `test.only`.
 2. A failing check is a rule you missed: fix the cause, never bypass the check.
 3. Generated artifacts went through the `common-tasks` verification checklist.
-4. Report files changed, lint and test status; ask before committing.
+4. Report files changed, lint, test and review status; ask before committing.

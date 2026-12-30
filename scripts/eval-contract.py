@@ -51,7 +51,7 @@ SCENARIOS = os.path.join(EVALS, "contract-scenarios.json")
 SINGLE_EVALS = os.path.join(EVALS, "evals.json")
 REMINDER = os.path.join(ROOT, "scripts/contract-reminder.sh")
 
-MARKERS = ["❓", "📋", "🚦", "⛔", "🔴", "🟠", "🟡", "🟢", "📦", "✅", "❌", "⏭️"]
+MARKERS = ["❓", "📋", "🚦", "⛔", "🔴", "🟠", "🟡", "🟢", "🛡️", "📦", "✅", "❌", "⏭️"]
 EDIT_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 PROPOSAL_FIELDS = ["Scope", "Trade-offs", "Confidence", "Rationale", "Unknowns"]
 # A marker leads its line: optional heading hashes, list bullet, quote or bold.

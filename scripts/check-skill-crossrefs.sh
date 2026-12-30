@@ -61,6 +61,11 @@ ALLOWLIST=(
     "data-test"         # test-id attribute name (selectors reference)
     "pr-review-tsc-detour" # anchor id inside the Copilot prompt
 )
+# The Claude Code subagent resolves as a tracked file (.claude/agents/) while
+# the Claude skill tree ships, so a rename or a delete there is drift. A
+# --no-claude project has no such file (a stray .claude/settings.local.json
+# does not bring it back): the name is allowlisted there only.
+[[ -d "${REPO_ROOT}/.claude/skills" ]] || ALLOWLIST+=("change-reviewer")
 
 errors=0
 

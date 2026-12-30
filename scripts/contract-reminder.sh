@@ -15,6 +15,6 @@
 cat <<'EOF'
 CONVERSATION CONTRACT ACTIVE. A non-trivial task (each new one in this session; rules, docs and review fixes included) starts with skill `ai-native-workflow`; after a compaction, read its references/conversation-contract.md again.
 No edit until the human answers a 📋 proposal; "fix 1 and 2" after a review, a multiple-choice answer or a port gets its own 📋 first.
-Each reply block leads with its marker: ❓ question, 📋 proposal (ends the reply), 🚦 gate, ⛔ blocked, 🔴 🟠 🟡 🟢 note, ✅ ❌ ⏭️ result, 📦 report.
+Each reply block leads with its marker: ❓ question, 📋 proposal (ends the reply), 🚦 gate, ⛔ blocked, 🔴 🟠 🟡 🟢 note, ✅ ❌ ⏭️ result, 🛡️ review ledger, 📦 report.
 A terse style shapes prose only: markers, the five 📋 fields, ❓ questions, result lines and the 📦 report stay whole.
 EOF
