@@ -28,11 +28,12 @@ if [ -f .claude/scripts/enforce_constitution.py ] \
 fi
 
 # Rule layer: the orchestrator, the Claude Code importer, the canonical and
-# generated skill trees, the workflow map, the Copilot prompt, the rule
+# generated skill trees, the reviewer subagent (its name is checked by
+# check:skills-crossrefs), the workflow map, the Copilot prompt, the rule
 # manifest, the contract reminder (its markers are checked by check:agents-md),
 # the vendored-skill lock, the Constitution hook (its rule ids are checked by
 # check:skills-drift), and the scripts that gate or generate them.
-if touches '^(AGENTS\.md$|CLAUDE\.md$|AI-WORKFLOWS\.md$|\.claude/skills/|\.agents/skills/|\.github/prompts/|skills-lock\.json$|\.claude/scripts/enforce_constitution\.py$|scripts/rules-manifest\.txt$|scripts/contract-reminder\.sh$|scripts/(check-agents-md|check-skills-sync|sync-skills|check-skill-shape|sync-upstream-skills|check-rules-drift|check-skill-references-drift|check-heading-pointers|check-skill-crossrefs)\.sh$)'; then
+if touches '^(AGENTS\.md$|CLAUDE\.md$|AI-WORKFLOWS\.md$|\.claude/skills/|\.claude/agents/|\.agents/skills/|\.github/prompts/|skills-lock\.json$|\.claude/scripts/enforce_constitution\.py$|scripts/rules-manifest\.txt$|scripts/contract-reminder\.sh$|scripts/(check-agents-md|check-skills-sync|sync-skills|check-skill-shape|sync-upstream-skills|check-rules-drift|check-skill-references-drift|check-heading-pointers|check-skill-crossrefs)\.sh$)'; then
     npm run --silent check:agents-md
     npm run --silent check:skills-sync
     npm run --silent check:skills-shape

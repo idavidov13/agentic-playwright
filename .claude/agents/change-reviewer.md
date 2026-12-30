@@ -1,7 +1,7 @@
 ---
 name: change-reviewer
 description: Independent reviewer for Phase 8 (Review) of the ai-native-workflow. Reviews the uncommitted working-tree changes against the review brief, the AGENTS.md Constitution and the skills that govern the changed files, then returns numbered tiered findings and a verdict. Read-only. Never edits files, never runs tests, never changes git state. Spawned by the authoring agent after Phase 7 (Verify) is green, or on a user's request to review uncommitted work. Not for branch or PR reviews, which use the pr-reviewer skill directly.
-disallowedTools: Write, Edit, NotebookEdit, Agent
+disallowedTools: Write, Edit, MultiEdit, NotebookEdit, Agent
 skills:
     - pr-reviewer
 ---

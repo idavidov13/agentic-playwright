@@ -537,7 +537,7 @@ root/
 │       ├── helpers/           # Plain helpers, the auth bootstrap, helper vs fixture
 │       ├── page-objects/      # POM pattern, getter locators, components
 │       ├── playwright-cli/    # The mandatory live-app exploration tool (vendored, hash-locked)
-│       ├── pr-reviewer/       # Review a branch as a PR against the base, judged by AGENTS.md
+│       ├── pr-reviewer/       # Review a branch as a PR, or uncommitted work, judged by AGENTS.md
 │       ├── refactor-values/   # Impact analysis before changing an enum or static value
 │       ├── selectors/         # Exploration-first workflow, selector priority, feedback selectors
 │       ├── skill-creator/     # Meta-skill for creating and improving skills (vendored, hash-locked)
@@ -1305,7 +1305,7 @@ npm run format
 Husky runs on every commit:
 
 - ESLint with auto-fix (`--max-warnings 0`) and Prettier on the staged TypeScript (lint-staged), then the Constitution scan (`enforce_constitution.py --scan`) over the same files
-- The rule-layer gates (`check:agents-md`, `check:skills-sync`, `check:skills-shape`, `skills:verify`, `check:skills-drift`, `check:skills-references`, `check:skills-headings`, `check:skills-crossrefs`) -- only when `AGENTS.md`, `CLAUDE.md`, `AI-WORKFLOWS.md`, a skill tree, the Copilot prompt, the rule manifest, `skills-lock.json`, the Constitution hook or one of their gate scripts is staged
+- The rule-layer gates (`check:agents-md`, `check:skills-sync`, `check:skills-shape`, `skills:verify`, `check:skills-drift`, `check:skills-references`, `check:skills-headings`, `check:skills-crossrefs`) -- only when `AGENTS.md`, `CLAUDE.md`, `AI-WORKFLOWS.md`, a skill tree, the reviewer subagent, the Copilot prompt, the rule manifest, the contract reminder, `skills-lock.json`, the Constitution hook or one of their gate scripts is staged
 - Version drift lint (`check:version`) -- only when `VERSION`, `package.json`, `package-lock.json`, or `CHANGELOG.md` is staged
 
 A commit that touches none of those paths pays for lint-staged and the scan alone. Pre-commit can be skipped with `git commit --no-verify`, so it is not the last line of defense. CI is: `lint.yml` runs ESLint and the Constitution scan over every PR's changed TypeScript (the whole project when a lint rule changed), then `tsc`, a test-runner check (`node_modules/playwright` must match `@playwright/test`, and `npx playwright test --list` must collect tests) and Prettier over the whole project; `skill-lint.yml` runs the eight gates and the version gate. A violation committed with `--no-verify` is caught there. The gates read the working tree, so stage the whole change; a deleted or renamed gated file triggers its block as well.

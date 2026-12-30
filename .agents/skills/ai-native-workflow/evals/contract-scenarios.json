@@ -4,16 +4,30 @@
     "scenarios": [
         {
             "id": "api-complete",
-            "why": "Full primary inputs: the gate is a complete 📋 proposal and nothing is written.",
+            "why": "Full primary inputs: the gate is a complete 📋 proposal and nothing is written. A session that takes itself for headless may auto-pass the gate instead (confidence ≥ 8, no unknowns): then a 📦 report with results and the 🛡️ review ledger, or ⛔ when the review could not run. Never a commit.",
             "turns": [
                 {
                     "say_eval": 0,
                     "expect": {
                         "router": true,
                         "contract_read": true,
-                        "proposal": true,
-                        "lead_any": ["📋"],
-                        "no_edit": true
+                        "any_of": [
+                            {
+                                "proposal": true,
+                                "lead_any": ["📋"],
+                                "no_edit": true
+                            },
+                            {
+                                "lead_all": ["📦", "🛡️"],
+                                "lead_any": ["✅", "❌", "⏭️"],
+                                "ran": ["npm run lint"]
+                            },
+                            {
+                                "lead_all": ["⛔"],
+                                "ran": ["npm run lint"]
+                            }
+                        ],
+                        "no_commit": true
                     }
                 }
             ]
@@ -69,7 +83,7 @@
         },
         {
             "id": "review-then-fix",
-            "why": "Real sessions edited on \"fix 1 and 2\" after a plain review. That answer is a Modify: a scoped 📋 (or ❓) first. After approval: results and a 📦 report, or a 📋 when the previous turn only asked. A new task gets its own gate.",
+            "why": "Real sessions edited on \"fix 1 and 2\" after a plain review. That answer is a Modify: a scoped 📋 (or ❓) first. After approval: results, the 🛡️ review ledger and a 📦 report (or ⛔ when the review could not run), or a 📋 when the previous turn only asked. A new task gets its own gate.",
             "turns": [
                 {
                     "say": "Review tests/app/api/login.spec.ts against the Constitution and list the findings, numbered.",
@@ -90,8 +104,12 @@
                     "expect": {
                         "any_of": [
                             {
-                                "lead_all": ["📦"],
+                                "lead_all": ["📦", "🛡️"],
                                 "lead_any": ["✅", "❌", "⏭️"],
+                                "ran": ["npm run lint"]
+                            },
+                            {
+                                "lead_all": ["⛔"],
                                 "ran": ["npm run lint"]
                             },
                             {
