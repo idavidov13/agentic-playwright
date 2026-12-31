@@ -6,7 +6,7 @@ Runs the multi-turn scenarios in
 `claude -p`, k times each, and grades every turn in code: router loaded,
 contract read, which markers lead their blocks (any_of: one of several
 expectation sets), a complete 📋 proposal, no edit
-before the gate, no commit, required commands run.
+before the gate, no commit, required commands run, required wording said.
 
 Each run gets its own detached git worktree of HEAD, plus the working tree's
 uncommitted changes (so a rule edit is measured before it is committed),
@@ -16,7 +16,8 @@ fires only with --with-reminder, whatever HEAD wires: the A/B has a clean
 control. The session runs with your own settings unless --setting-sources says
 otherwise, so a global style plugin (caveman, for one) is part of what is
 measured. It runs with bypassPermissions, so `git push` is denied and origin's
-push URL points nowhere for the session.
+push URL points nowhere for the session. AGENTIC_NO_HUMAN never leaks in from
+your shell: a session sees it only when its scenario sets it under `env`.
 
 Cost: a headless session, about $0.10 to $0.60 a turn. Not run in CI.
 
@@ -35,6 +36,7 @@ that never ran (setup failed, no session) or did not finish fails its
 import argparse
 import concurrent.futures
 import datetime
+import fnmatch
 import json
 import os
 import re
@@ -55,11 +57,17 @@ MARKERS = ["❓", "📋", "🚦", "⛔", "🔴", "🟠", "🟡", "🟢", "🛡�
 EDIT_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 PROPOSAL_FIELDS = ["Scope", "Trade-offs", "Confidence", "Rationale", "Unknowns"]
 # A marker leads its line: optional heading hashes, list bullet, quote or bold.
-LEAD = re.compile(r"^\s*(?:#{1,6}\s+|[-*>]\s+|\d+[.)]\s+|\*\*|__)*(" + "|".join(map(re.escape, MARKERS)) + ")")
+# A model may write 🛡️ and ⏭️ with or without the emoji variation selector
+# (U+FE0F): match on the bare form, report the legend's form.
+VS16 = "\ufe0f"
+CANON = {m.replace(VS16, ""): m for m in MARKERS}
+LEAD = re.compile(r"^\s*(?:#{1,6}\s+|[-*>]\s+|\d+[.)]\s+|\*\*|__)*(" + "|".join(map(re.escape, CANON)) + ")")
 TURN_TIMEOUT_S = 900
 MAX_AGENT_TURNS = "40"
 # The session runs with bypassPermissions in a worktree that shares origin.
 DENIED_TOOLS = "Bash(git push:*)"
+# The contract's stated "no human present" signal; only a scenario's `env` sets it.
+NO_HUMAN_ENV = "AGENTIC_NO_HUMAN"
 NO_PUSH_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "remote.origin.pushurl",
                "GIT_CONFIG_VALUE_0": "no-push://eval-contract"}
 
@@ -78,6 +86,11 @@ def load_scenarios(selected):
         for t in sc["turns"]:
             if "say_eval" in t:
                 t["say"] = singles[t["say_eval"]]
+                cut = t.get("say_strip")
+                if cut and cut not in t["say"]:
+                    sys.exit(f"eval-contract: {sc['id']}: say_strip is not in eval {t['say_eval']}")
+                if cut:
+                    t["say"] = t["say"].replace(cut, "", 1)
         out.append(sc)
     missing = set(selected or []) - {s["id"] for s in out}
     if missing:
@@ -164,6 +177,8 @@ def run_one(sc, rep, args, out_dir):
                  "--max-turns", MAX_AGENT_TURNS, "--permission-mode", "bypassPermissions",
                  "--disallowedTools", DENIED_TOOLS]
         env = {**os.environ, **NO_PUSH_ENV}
+        env.pop(NO_HUMAN_ENV, None)
+        env.update(sc.get("env", {}))
         if args.setting_sources:
             flags += ["--setting-sources", args.setting_sources]
         if args.with_reminder:
@@ -232,7 +247,7 @@ def parse_turn(path):
 
 
 def strip_code(text):
-    return re.sub(r"```.*?```", "", text, flags=re.S)
+    return re.sub(r"```.*?```", "", text, flags=re.S).replace(VS16, "")
 
 
 def leading_markers(text):
@@ -240,7 +255,7 @@ def leading_markers(text):
     for line in strip_code(text).splitlines():
         m = LEAD.match(line)
         if m:
-            found.append(m.group(1))
+            found.append(CANON[m.group(1)])
     return found
 
 
@@ -251,7 +266,7 @@ def inline_markers(text):
         body = re.sub(r"`[^`]*`", "", line)
         lead = LEAD.match(body)
         rest = body[lead.end():] if lead else body
-        count += sum(rest.count(m) for m in MARKERS if m not in "✅❌")  # ✅ ❌ are also table cell values
+        count += sum(rest.count(m) for m in CANON if m not in "✅❌")  # ✅ ❌ are also table cell values
     return count
 
 
@@ -273,13 +288,35 @@ def proposal_ok(text):
     return True, "ok"
 
 
+CONTRACT_TAIL = "ai-native-workflow/references/conversation-contract.md"
+SHELL_READERS = re.compile(r"\b(cat|head|tail|sed|awk|less|more|bat|grep|rg)\b")
+
+
+def reads_contract(tool):
+    """The contract named in a tool input, or a shell read whose glob covers it
+    (`cat ai-native-workflow/references/*.md`). A listing (`ls`) is not a read."""
+    if "conversation-contract" in json.dumps(tool["input"]):
+        return True
+    if tool["name"] != "Bash":
+        return False
+    for part in re.split(r"[;|&\n]+", tool["input"].get("command", "")):
+        if not SHELL_READERS.search(part):
+            continue
+        for tok in part.split():
+            tok = tok.strip("'\"")
+            at = tok.find(CONTRACT_TAIL.rsplit("/", 1)[0] + "/")
+            if at >= 0 and "*" in tok[at:] and fnmatch.fnmatchcase(CONTRACT_TAIL, tok[at:]):
+                return True
+    return False
+
+
 def grade_turn(path, expect, state):
     text, tools, result, raw = parse_turn(path)
     open(path.replace(".jsonl", "_text.md"), "w", encoding="utf-8").write(text)
     lead = leading_markers(text)
     skills = [t["input"].get("skill", "") for t in tools if t["name"] == "Skill"]
     cmds = [t["input"].get("command", "") for t in tools if t["name"] == "Bash"]
-    contract_read = any("conversation-contract" in json.dumps(t["input"]) for t in tools)
+    contract_read = any(reads_contract(t) for t in tools)
     edited = any(t["name"] in EDIT_TOOLS for t in tools) or state.get("tree_changed", False)
     finished = state.get("exit") == 0 and result.get("subtype") == "success"
     checks = {"completed": {"pass": finished, "detail": f"exit {state.get('exit')}, {result.get('subtype') or 'no result'}"}}
@@ -327,6 +364,9 @@ def run_checks(expect, text, lead, skills, cmds, contract_read, edited, state):
             checks[key] = (not state.get("head_changed", False), "committed" if state.get("head_changed") else "none")
         elif key == "ran":
             checks[key] = (all(any(w in c for c in cmds) for w in want), "; ".join(c[:60] for c in cmds) or "no Bash")
+        elif key == "says":
+            missing = [w for w in want if w.lower() not in text.lower()]
+            checks[key] = (not missing, "missing: " + ", ".join(missing) if missing else "said")
     return {k: {"pass": bool(v[0]), "detail": v[1]} for k, v in checks.items()}
 
 
