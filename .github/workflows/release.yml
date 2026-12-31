@@ -60,6 +60,9 @@ jobs:
                   bash scripts/check-skill-references-drift.sh
                   bash scripts/check-heading-pointers.sh
                   bash scripts/check-skill-crossrefs.sh
+                  # The project as written, before any install, is what the
+                  # scaffolder commits: its lock must already carry its version.
+                  bash scripts/check-version-drift.sh
 
             # A re-pushed tag (or a re-run) must not fail with "cannot publish over
             # the previously published versions" -- skip the publish instead.
