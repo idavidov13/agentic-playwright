@@ -285,11 +285,25 @@ const INITIALIZER_LINES = [
 ];
 // The same path as an entry of a multi-line array of strings.
 const INITIALIZER_ARRAYS = ['eslint.config.mts', 'tsconfig.json'];
-const PRINT_WIDTH = 80; // .prettierrc default; the smoke test runs Prettier
+const PRETTIER_DEFAULT_WIDTH = 80; // Prettier's own default
+
+// The line width Prettier will hold the project to: its .prettierrc is the
+// one source, Prettier's default the fallback (the smoke test runs Prettier).
+function printWidth(projectDir) {
+    try {
+        const rc = JSON.parse(
+            fs.readFileSync(path.join(projectDir, '.prettierrc'), 'utf8')
+        );
+        if (Number.isInteger(rc.printWidth)) return rc.printWidth;
+    } catch {
+        // no .prettierrc, or not JSON: the default applies
+    }
+    return PRETTIER_DEFAULT_WIDTH;
+}
 
 // Drop one string entry (and a comment line right above it) from a multi-line
 // array, then lay the array out as Prettier would: on one line when it fits.
-function dropArrayEntry(text, entry) {
+function dropArrayEntry(text, entry, width) {
     const block =
         /^([ \t]*)([^\n[]*\[)\n((?:[ \t]*(?:\/\/[^\n]*|['"][^'"\n]*['"],?)\n)+)[ \t]*\](,?)/gm;
     return text.replace(block, (whole, indent, head, body, comma) => {
@@ -305,10 +319,7 @@ function dropArrayEntry(text, entry) {
         lines.splice(from, at - from + 1);
         const items = lines.map((l) => l.trim().replace(/,$/, ''));
         const oneLine = `${indent}${head}${items.join(', ')}]${comma}`;
-        if (
-            oneLine.length <= PRINT_WIDTH &&
-            !items.some((i) => i.startsWith('//'))
-        ) {
+        if (oneLine.length <= width && !items.some((i) => i.startsWith('//'))) {
             return oneLine;
         }
         const trailing = /,\s*$/.test(body) ? ',' : '';
@@ -333,8 +344,9 @@ function stripInitializerRefs(projectDir) {
     for (const [rel, pattern] of INITIALIZER_LINES) {
         edit(rel, (text) => text.replace(pattern, ''));
     }
+    const width = printWidth(projectDir);
     for (const rel of INITIALIZER_ARRAYS) {
-        edit(rel, (text) => dropArrayEntry(text, INITIALIZER_TEMPLATE));
+        edit(rel, (text) => dropArrayEntry(text, INITIALIZER_TEMPLATE, width));
     }
 }
 
@@ -592,33 +604,53 @@ async function main() {
     }
 
     // ---- git ------------------------------------------------------------
+    let commitPending = false;
     if (doGit && hadGitRepo) {
         log('\n  Existing git repository detected — skipping git init/commit.');
     } else if (doGit) {
+        // The repository exists before the install (the install wires the
+        // commit hooks and needs one); the commit comes after it, below.
         step('Initializing git repository');
+        commitPending = run('git', ['init', '-b', 'main'], projectDir);
+        if (!commitPending)
+            log('  git unavailable or failed — skipping (not fatal).');
+    }
+
+    // ---- install --------------------------------------------------------
+    let installed = true;
+    if (doInstall) {
+        step('Installing dependencies (npm install)');
+        installed = run('npm', ['install'], projectDir);
+    }
+
+    // ---- initial commit -------------------------------------------------
+    // After the install, so the lock in the first commit is the one this
+    // machine's npm wrote: npm 10 and npm 11 lay it out differently, and a
+    // commit made before the install left a modified lock on one of them.
+    // --no-verify: the hooks the install just wired would lint the whole
+    // fresh project, which the template's own CI has already done.
+    // --quiet: the file listing would bury an install error printed above.
+    if (commitPending) {
+        log('\n  Committing the scaffold (git).');
         const ok =
-            run('git', ['init', '-b', 'main'], projectDir) &&
             run('git', ['add', '-A'], projectDir) &&
             run(
                 'git',
                 [
                     'commit',
+                    '--quiet',
+                    '--no-verify',
                     '-m',
                     'chore: scaffold with create-agentic-playwright',
                 ],
                 projectDir
             );
-        if (!ok) log('  git unavailable or failed — skipping (not fatal).');
+        if (!ok) log('  git commit failed — skipping (not fatal).');
     }
-
-    // ---- install --------------------------------------------------------
-    if (doInstall) {
-        step('Installing dependencies (npm install)');
-        if (!run('npm', ['install'], projectDir)) {
-            fail(
-                'npm install failed — fix the error above and re-run npm install manually.'
-            );
-        }
+    if (!installed) {
+        fail(
+            'npm install failed — fix the error above and re-run npm install manually.'
+        );
     }
     if (doBrowsers) {
         step('Installing Playwright browser (chromium)');

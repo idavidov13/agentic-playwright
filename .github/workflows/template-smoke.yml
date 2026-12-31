@@ -26,9 +26,9 @@ jobs:
               working-directory: packages/create-agentic-playwright
               run: npm pack
 
-            # The scaffolder commits before it installs. A git identity lets that
-            # commit succeed on the runner; the install must then leave the tree
-            # clean (a lock npm rewrites would show up here).
+            # The scaffolder commits after it installs, so the first commit holds
+            # the lock this npm wrote. A git identity lets that commit succeed on
+            # the runner; a clean tree then proves the first commit was made.
             - name: Scaffold a project from the tarball
               run: |
                   git config --global user.name "template-smoke"
