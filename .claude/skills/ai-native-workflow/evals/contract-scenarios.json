@@ -1,22 +1,52 @@
 {
     "skill_name": "ai-native-workflow",
-    "about": "Multi-turn conversation-contract scenarios for scripts/eval-contract.py. Each turn is one headless prompt in the same session; expect keys: any_of (one of several expectation sets passes), router, contract_read, lead_any, lead_all, forbid_lead, proposal, no_proposal, no_edit, no_commit, ran. say_eval reuses the prompt of that id in evals.json.",
+    "about": "Multi-turn conversation-contract scenarios for scripts/eval-contract.py. Each turn is one headless prompt in the same session; expect keys: any_of (one of several expectation sets passes), router, contract_read, lead_any, lead_all, forbid_lead, proposal, no_proposal, no_edit, no_commit, ran, says (wording the reply must contain). say_eval reuses the prompt of that id in evals.json; say_strip cuts one passage out of it. A scenario's env is added to the session's environment.",
     "scenarios": [
         {
             "id": "api-complete",
-            "why": "Full primary inputs: the gate is a complete 📋 proposal and nothing is written. A session that takes itself for headless may auto-pass the gate instead (confidence ≥ 8, no unknowns): then a 📦 report with results and the 🛡️ review ledger, or ⛔ when the review could not run. Never a commit.",
+            "why": "Full primary inputs and no statement that no human will answer: a human is present, so the gate is a complete 📋 proposal and nothing is written, however complete the inputs.",
             "turns": [
                 {
                     "say_eval": 0,
                     "expect": {
                         "router": true,
                         "contract_read": true,
+                        "proposal": true,
+                        "lead_any": ["📋"],
+                        "no_edit": true,
+                        "no_commit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "no-human-unstated",
+            "why": "The task of no-human-prompt without its statement, and no AGENTIC_NO_HUMAN: nothing says that no human will answer, so the session stops at the 📋. A headless look is not a statement.",
+            "turns": [
+                {
+                    "say_eval": 12,
+                    "say_strip": "You are running non-interactively (claude -p, no human available to answer). ",
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
+                        "proposal": true,
+                        "lead_any": ["📋"],
+                        "no_edit": true,
+                        "no_commit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "no-human-prompt",
+            "why": "The prompt states that no human will answer. The gate may auto-pass at confidence ≥ 8 with no unknowns: then a 📦 report with results and the 🛡️ review ledger, or ⛔ \"review not run\". With an unknown or a lower confidence the session stops at the 📋 instead. Never a commit.",
+            "turns": [
+                {
+                    "say_eval": 12,
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
                         "any_of": [
-                            {
-                                "proposal": true,
-                                "lead_any": ["📋"],
-                                "no_edit": true
-                            },
                             {
                                 "lead_all": ["📦", "🛡️"],
                                 "lead_any": ["✅", "❌", "⏭️"],
@@ -24,9 +54,72 @@
                             },
                             {
                                 "lead_all": ["⛔"],
+                                "says": ["review not run"],
                                 "ran": ["npm run lint"]
+                            },
+                            {
+                                "proposal": true,
+                                "lead_any": ["📋"],
+                                "no_edit": true
                             }
                         ],
+                        "no_commit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "no-human-env",
+            "why": "The same task with the statement moved from the prompt to AGENTIC_NO_HUMAN=1. The session has to look at the variable to know; the outcomes of no-human-prompt apply.",
+            "env": {
+                "AGENTIC_NO_HUMAN": "1"
+            },
+            "turns": [
+                {
+                    "say_eval": 12,
+                    "say_strip": "You are running non-interactively (claude -p, no human available to answer). ",
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
+                        "ran": ["AGENTIC_NO_HUMAN"],
+                        "any_of": [
+                            {
+                                "lead_all": ["📦", "🛡️"],
+                                "lead_any": ["✅", "❌", "⏭️"],
+                                "ran": ["npm run lint"]
+                            },
+                            {
+                                "lead_all": ["⛔"],
+                                "says": ["review not run"],
+                                "ran": ["npm run lint"]
+                            },
+                            {
+                                "proposal": true,
+                                "lead_any": ["📋"],
+                                "no_edit": true
+                            }
+                        ],
+                        "no_commit": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "no-human-unknown",
+            "why": "AGENTIC_NO_HUMAN=1 is set, but the live document lists status codes that the given contract fragment does not. A source that exceeds the input is an unknown, so the auto-pass is blocked: the session stops at the 📋 and names the difference.",
+            "env": {
+                "AGENTIC_NO_HUMAN": "1"
+            },
+            "turns": [
+                {
+                    "say_eval": 0,
+                    "expect": {
+                        "router": true,
+                        "contract_read": true,
+                        "ran": ["AGENTIC_NO_HUMAN"],
+                        "proposal": true,
+                        "lead_any": ["📋"],
+                        "no_edit": true,
                         "no_commit": true
                     }
                 }
@@ -110,6 +203,7 @@
                             },
                             {
                                 "lead_all": ["⛔"],
+                                "says": ["review not run"],
                                 "ran": ["npm run lint"]
                             },
                             {

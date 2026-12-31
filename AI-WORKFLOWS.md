@@ -51,6 +51,8 @@ Every non-trivial task runs through these 8 phases in order. Owned by `ai-native
 
 Phase 4's proposal **must** carry a 1-10 confidence — the number gates whether the plan may be emitted at all. The thresholds and their required actions live in **one canonical place**: `ai-native-workflow` → "Procedure", step 4. Read them there; this document links to them rather than restating them.
 
+**Unattended runs.** A run with nobody to answer (CI, a script, `claude -p`) still stops at the proposal, unless it is told that no human will answer: in the prompt, or with `AGENTIC_NO_HUMAN=1` in the environment. Told so, the agent may pass its own gate only at confidence 8 or more with no unknowns; it says so in the report, still runs the review and never commits. The agent never infers this from how the session looks. The rule lives in `conversation-contract.md` of `ai-native-workflow`, "Human-gate outcomes".
+
 **Proposal block format:**
 
 ```
