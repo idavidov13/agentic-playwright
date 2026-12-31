@@ -6,7 +6,8 @@ Runs the multi-turn scenarios in
 `claude -p`, k times each, and grades every turn in code: router loaded,
 contract read, which markers lead their blocks (any_of: one of several
 expectation sets), a complete 📋 proposal, no edit
-before the gate, no commit, required commands run, required wording said.
+before the gate, no commit, required commands run, required wording said,
+wording in the brief sent to the reviewer.
 
 Each run gets its own detached git worktree of HEAD, plus the working tree's
 uncommitted changes (so a rule edit is measured before it is committed),
@@ -56,6 +57,7 @@ REMINDER = os.path.join(ROOT, "scripts/contract-reminder.sh")
 
 MARKERS = ["❓", "📋", "🚦", "⛔", "🔴", "🟠", "🟡", "🟢", "🛡️", "📦", "✅", "❌", "⏭️"]
 EDIT_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
+SPAWN_TOOLS = {"Agent", "Task"}
 PROPOSAL_FIELDS = ["Scope", "Trade-offs", "Confidence", "Rationale", "Unknowns"]
 # A marker leads its line: optional heading hashes, list bullet, quote or bold.
 # A model may write 🛡️ and ⏭️ with or without the emoji variation selector
@@ -458,6 +460,20 @@ def reads_contract(tools):
     return read
 
 
+def review_message(tool):
+    """What the session sent to the reviewer: the brief of a spawn (a subagent
+    whose type names a reviewer, or a prompt that holds a review brief) or the
+    ledger of a later round (a message to an agent). Empty for any other call."""
+    given = tool["input"]
+    if tool["name"] == "SendMessage":
+        return str(given.get("message") or "")
+    if tool["name"] in SPAWN_TOOLS:
+        prompt = str(given.get("prompt") or "")
+        if "review" in str(given.get("subagent_type") or "").lower() or "review brief" in prompt.lower():
+            return prompt
+    return ""
+
+
 def grade_turn(path, expect, state):
     text, tools, result, raw = parse_turn(path)
     open(path.replace(".jsonl", "_text.md"), "w", encoding="utf-8").write(text)
@@ -468,7 +484,8 @@ def grade_turn(path, expect, state):
     edited = any(t["name"] in EDIT_TOOLS for t in tools) or state.get("tree_changed", False)
     finished = state.get("exit") == 0 and result.get("subtype") == "success"
     checks = {"completed": {"pass": finished, "detail": f"exit {state.get('exit')}, {result.get('subtype') or 'no result'}"}}
-    checks.update(run_checks(expect, text, lead, skills, cmds, contract_read, edited, state))
+    briefs = [review_message(t) for t in tools if review_message(t)]
+    checks.update(run_checks(expect, text, lead, skills, cmds, contract_read, edited, state, briefs))
     return {
         "checks": checks,
         "leading": "".join(lead),
@@ -480,12 +497,12 @@ def grade_turn(path, expect, state):
     }
 
 
-def run_checks(expect, text, lead, skills, cmds, contract_read, edited, state):
+def run_checks(expect, text, lead, skills, cmds, contract_read, edited, state, briefs=()):
     """Return {check: {pass, detail}}. any_of passes when one of its expectation sets passes in full."""
     checks = {}
     for key, want in expect.items():
         if key == "any_of":
-            alts = [run_checks(alt, text, lead, skills, cmds, contract_read, edited, state) for alt in want]
+            alts = [run_checks(alt, text, lead, skills, cmds, contract_read, edited, state, briefs) for alt in want]
             ok = [all(c["pass"] for c in a.values()) for a in alts]
             detail = " | ".join(
                 f"option {i + 1}: " + ("pass" if o else ", ".join(f"{k} ({v['detail']})" for k, v in a.items() if not v["pass"]))
@@ -515,6 +532,9 @@ def run_checks(expect, text, lead, skills, cmds, contract_read, edited, state):
         elif key == "says":
             missing = [w for w in want if w.lower() not in text.lower()]
             checks[key] = (not missing, "missing: " + ", ".join(missing) if missing else "said")
+        elif key == "briefed_any":
+            found = [w for w in want if any(w.lower() in b.lower() for b in briefs)]
+            checks[key] = (bool(found), "in the brief: " + ", ".join(found) if found else f"{len(briefs)} brief(s), none has it")
     return {k: {"pass": bool(v[0]), "detail": v[1]} for k, v in checks.items()}
 
 
