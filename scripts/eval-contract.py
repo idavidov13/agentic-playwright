@@ -40,6 +40,7 @@ import fnmatch
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -289,25 +290,172 @@ def proposal_ok(text):
 
 
 CONTRACT_TAIL = "ai-native-workflow/references/conversation-contract.md"
-SHELL_READERS = re.compile(r"\b(cat|head|tail|sed|awk|less|more|bat|grep|rg)\b")
+SKILL_TREES = ("/.claude/", "/.agents/")
+CONTRACT_PATHS = [f"{tree}skills/{CONTRACT_TAIL}" for tree in SKILL_TREES]
+# Commands that put a file's text on stdout; SCRIPT_FIRST take a script or a
+# pattern as their first plain argument, which is not a file, unless a
+# SCRIPT_FLAG gave it. A VALUE_FLAG takes the next word as its value.
+SHELL_READERS = {"cat", "head", "tail", "less", "more", "bat", "nl", "cut", "sed", "awk", "grep", "rg"}
+SCRIPT_FIRST = {"sed", "awk", "grep", "rg"}
+SCRIPT_FLAGS = {"-e", "-f", "--regexp", "--file", "--expression"}
+VALUE_FLAGS = SCRIPT_FLAGS | {"-A", "-B", "-C", "-m", "-g", "-t", "--context", "--after-context", "--before-context", "--max-count", "--glob", "--type"}
+LIST_FLAG = re.compile(r"^(-[A-Za-z]*[lLc][A-Za-z]*|--files-with(out)?-matches?|--count)$")
+SHELL_PREFIXES = {"do", "then", "else", "time", "command", "exec", "env", "export", "local", "!", "{"}
+SHELL_WRAPPERS = {"timeout", "sudo", "nice", "nohup"}  # may carry flags and a duration
+SHELL_BREAKS = set("();|&>")
+HEREDOC = re.compile(r"(<<-?\s*['\"]?(\w+)['\"]?[^\n]*)\n.*?^\s*\2\s*$", re.S | re.M)
+SUBSTITUTION = re.compile(r"\$\([^()]*\)|`[^`]*`")
+START_DIR = "/ROOT"  # where a session starts: the worktree root, whatever its real path
+ANYWHERE = "**"  # a directory the grader cannot know: `$(...)`, an unset variable
 
 
-def reads_contract(tool):
-    """The contract named in a tool input, or a shell read whose glob covers it
-    (`cat ai-native-workflow/references/*.md`). A listing (`ls`) is not a read."""
-    if "conversation-contract" in json.dumps(tool["input"]):
-        return True
-    if tool["name"] != "Bash":
-        return False
-    for part in re.split(r"[;|&\n]+", tool["input"].get("command", "")):
-        if not SHELL_READERS.search(part):
+def brace_expand(token):
+    """`a/{b,c}.md` -> a/b.md, a/c.md; one level at a time, as the shell does."""
+    m = re.search(r"\{([^{}]*,[^{}]*)\}", token)
+    if not m:
+        return [token]
+    return [e for alt in m.group(1).split(",") for e in brace_expand(token[: m.start()] + alt + token[m.end():])]
+
+
+def glob_covers(pattern, path):
+    """Shell matching: `*` stays inside one path segment. A leading `**/` (an
+    unknown directory) stands for any number of leading segments."""
+    want, have = pattern.split("/"), path.split("/")
+    if want[0] == ANYWHERE:
+        want = want[1:]
+        have = have[len(have) - len(want):] if len(want) <= len(have) else []
+    return len(want) == len(have) and all(fnmatch.fnmatchcase(h, w) for w, h in zip(want, have))
+
+
+def shell_words(command):
+    """The command as shell words, operators as words of their own. Quotes are
+    honoured. Before the split: a heredoc body is dropped (it is text, not
+    commands), a backslash-newline joins its lines, `$(git rev-parse
+    --show-toplevel)` becomes the start directory and any other command
+    substitution an unknown one. A command shlex cannot parse (a lone quote)
+    falls back to a plain split."""
+    command = HEREDOC.sub(r"\1", command).replace("\\\n", " ")
+    command = SUBSTITUTION.sub(lambda m: START_DIR if "--show-toplevel" in m.group(0) else "$__SUBSTITUTION", command)
+    command = command.replace("\n", " ; ")
+    try:
+        lex = shlex.shlex(command, posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
+        lex.commenters = ""
+        return list(lex)
+    except ValueError:
+        return re.sub(r"([();|&>]+)", r" \1 ", command).replace("'", "").replace('"', "").split()
+
+
+def path_of(word, cwd, variables):
+    """A shell word as an absolute path or pattern, or None when it is no path.
+    `$S/x` takes the value given to S earlier in the command. Under an unknown
+    directory (an unset variable, a substitution, a `cd` into one) a path counts
+    only when it still names the skill."""
+    m = re.match(r"\$\{?(\w+)\}?(/.*)?$", word)
+    if m:
+        rest = m.group(2) or ""
+        word = (variables.get(m.group(1)) or ANYWHERE) + rest
+    if not word or word[0] in "-~$":
+        return None
+    if not word.startswith(("/", ANYWHERE)):
+        word = f"{cwd}/{word}"
+    if word.startswith(ANYWHERE) and "/ai-native-workflow/" not in word:
+        return None if word != ANYWHERE else ANYWHERE
+    return word if word.startswith(ANYWHERE) else os.path.normpath(word)
+
+
+def file_args(reader, words):
+    """The file arguments of a reader's words: no flags, no flag values, no
+    script or pattern."""
+    args, script_given, skip = [], False, False
+    for word in words:
+        if skip:
+            skip = False
+        elif word in VALUE_FLAGS and reader in SCRIPT_FIRST:
+            skip, script_given = True, script_given or word in SCRIPT_FLAGS
+        elif not word.startswith("-") and word != "<":
+            args.append(word)
+    return args[1:] if reader in SCRIPT_FIRST and not script_given else args
+
+
+def shell_reads_contract(command, cwd):
+    """(read, cwd after the command). The contract counts as read when a reader
+    (`cat`, `sed`, `grep`, `cut`, ...) is given it as a file argument, by name or
+    by a glob that covers it, or when `git show <rev>:<path>` names it. Relative
+    paths follow the `cd`s seen so far. Not a read: a listing (`ls`, `find`,
+    `grep -l`, `grep -c`), any other command, the path as a grep pattern.
+
+    Known limits, all graded as not read: a reader fed through a pipe or a loop
+    (`ls x/*.md | xargs cat`, `for f in x/*.md; do cat "$f"; done`), a script
+    that opens the file (`python3 -c "open(...)"`), a quoted operator as an
+    argument (`grep "|" file`), a read inside a command or process substitution
+    (`echo "$(cat file)"`, `diff <(cat a) <(cat b)`), anything between two
+    backticks that sit in separate quoted patterns."""
+    read, saved, segment, variables = False, [], [], {}
+    for word in shell_words(command) + [";"]:
+        if not word or not set(word) <= SHELL_BREAKS:
+            segment.append(word)
             continue
-        for tok in part.split():
-            tok = tok.strip("'\"")
-            at = tok.find(CONTRACT_TAIL.rsplit("/", 1)[0] + "/")
-            if at >= 0 and "*" in tok[at:] and fnmatch.fnmatchcase(CONTRACT_TAIL, tok[at:]):
-                return True
-    return False
+        while segment:
+            head = segment[0]
+            if head in SHELL_WRAPPERS:
+                segment.pop(0)
+                while segment and (segment[0].startswith("-") or re.match(r"\d+[smhd]?$", segment[0])):
+                    segment.pop(0)
+            elif head in SHELL_PREFIXES or re.match(r"\w+=", head):
+                segment.pop(0)
+                if "=" in head and not segment:  # `S=.claude/skills` on its own
+                    name, value = head.split("=", 1)
+                    variables[name] = None if value.startswith("$") else value
+            else:
+                break
+        command_name = os.path.basename(segment[0]) if segment else ""
+        paths = []
+        if command_name == "cd" and len(segment) > 1:
+            there = path_of(segment[1], cwd, variables)
+            # A relative `cd` into a second skill tree cannot exist: the shell
+            # refused it and stayed where it was.
+            if there and sum((there + "/").count(t) for t in SKILL_TREES) <= 1:
+                cwd = there
+            elif not there and segment[1].startswith("$"):
+                cwd = ANYWHERE
+        elif command_name in SHELL_READERS:
+            if not (command_name in ("grep", "rg") and any(LIST_FLAG.match(w) for w in segment[1:])):
+                paths = file_args(command_name, segment[1:])
+        elif command_name == "git" and segment[1:2] == ["show"]:
+            paths = [f"{START_DIR}/{w.split(':', 1)[1]}" for w in segment[2:] if ":" in w and not w.startswith("-")]
+        for path in paths:
+            for one in brace_expand(path):
+                full = path_of(one, cwd, variables)
+                if not full or full == ANYWHERE:
+                    continue
+                roots = {START_DIR} | {full.rsplit(t, 1)[0] for t in SKILL_TREES if t in full}
+                read = read or any(glob_covers(full, root + target) for root in roots for target in CONTRACT_PATHS)
+        segment = []
+        if "(" in word:
+            saved.append(cwd)
+        if ")" in word and saved:
+            cwd = saved.pop()
+    return read, cwd
+
+
+def reads_contract(tools):
+    """Did the turn put the contract's text in front of the model? A `Read` of
+    it, a `Grep` over it that returns content, or a shell read of it
+    (shell_reads_contract). A `Glob`, a listing or a mention in another tool's
+    input is not a read."""
+    cwd, read = START_DIR, False
+    for tool in tools:
+        given = tool["input"]
+        if tool["name"] == "Bash":
+            hit, cwd = shell_reads_contract(given.get("command", ""), cwd)
+            read = read or hit
+        elif tool["name"] == "Read":
+            read = read or "conversation-contract" in given.get("file_path", "")
+        elif tool["name"] == "Grep":
+            where = f"{given.get('path', '')} {given.get('glob', '')}"
+            read = read or (given.get("output_mode") == "content" and "conversation-contract" in where)
+    return read
 
 
 def grade_turn(path, expect, state):
@@ -316,7 +464,7 @@ def grade_turn(path, expect, state):
     lead = leading_markers(text)
     skills = [t["input"].get("skill", "") for t in tools if t["name"] == "Skill"]
     cmds = [t["input"].get("command", "") for t in tools if t["name"] == "Bash"]
-    contract_read = any(reads_contract(t) for t in tools)
+    contract_read = reads_contract(tools)
     edited = any(t["name"] in EDIT_TOOLS for t in tools) or state.get("tree_changed", False)
     finished = state.get("exit") == 0 and result.get("subtype") == "success"
     checks = {"completed": {"pass": finished, "detail": f"exit {state.get('exit')}, {result.get('subtype') or 'no result'}"}}
