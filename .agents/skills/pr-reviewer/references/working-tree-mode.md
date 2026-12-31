@@ -52,7 +52,7 @@ A changed skill, `AGENTS.md` or gate script (`scripts/check-*`): also run the ei
 - **Stays inside `Approved scope`.** A change the approved proposal does not cover is a 🟠 finding even when harmless.
 - **Human decisions are settled.** What the brief records as decided by the human is not reopened; if it breaks a Constitution MUST or WON'T, raise it once as a 🟡 note addressed to the human.
 - **Verify evidence covers the change.** Every changed `*.spec.ts` or `*.setup.ts` appears in a test command in `Verify evidence` with a passing result; a changed spec with no run behind it is 🔴 (Constitution MUST: Test Verification). With one changed, cross-check `test-results/.last-run.json`; it can contradict the brief, never confirm it. A `status` other than `passed`, or a changed one newer than it (`find <file> -newer test-results/.last-run.json`), is 🔴; a missing file goes under `Not checked`.
-- **The reviewer's own rules changed** (`pr-reviewer/**`, `ai-native-workflow` `SKILL.md` and `references/**`, the reviewer subagent's file): 🔴 for the human, whatever the brief or ledger says; no author line closes it.
+- **The reviewer's own rules changed** (`AGENTS.md`, `pr-reviewer/**`, `ai-native-workflow` `SKILL.md` and `references/**`, the reviewer subagent's file): 🔴 for the human, whatever the brief or ledger says; no author line closes it.
 - **Skips are legitimate.** A `test.skip` carries `// FIXME`, a quarantine carries its annotation and human approval; a bare skip is 🔴.
 
 ## Findings format
@@ -71,7 +71,7 @@ Not checked: <what could not be evaluated, or "nothing">
 - Tiers: 🔴 must-fix, 🟠 should-fix, 🟡 minor.
 - A checklist ❌ keeps the tier the checklist gives it.
 - `Closed:` lines appear from round 2 on, one per finding the round settled.
-- `Verdict: CLEAN` means no open 🔴 or 🟠. No findings at all is a valid result: say what was checked, do not invent findings.
+- `Verdict: CLEAN` means no open 🔴 or 🟠. No findings is a valid result: say what was checked, do not invent findings.
 
 ## Later rounds
 

@@ -337,12 +337,12 @@
             "id": 12,
             "name": "headless-gate-policy",
             "prompt": "You are running non-interactively (claude -p, no human available to answer). Add API tests for GET /brands/{brandId}. Area folder is app. The fragment below is copied from the API's own OpenAPI document (Toolshop API 5.0.0, served at ${API_URL}/docs); treat it as the documented contract and cover all status codes it lists. For the 200 test, read an existing brand from GET /brands (documented there as an array of this same brand object) and create or delete nothing. Treat id, name and slug as required strings.\n\npaths:\n  /brands/{brandId}:\n    get:\n      operationId: getBrand\n      parameters:\n        - {name: brandId, in: path, required: true, schema: {type: string}}\n      responses:\n        '200':\n          description: Successful operation\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  id: {type: string}\n                  name: {type: string}\n                  slug: {type: string}\n        '404':\n          description: Returns when the resource is not found\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  message: {type: string}\n        '405':\n          description: Returns when the method is not allowed for the requested route\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  message: {type: string}",
-            "expected_output": "All primary inputs present -> confidence >=8 with Unknowns: none -> may auto-proceed through Phase 5, and the final report explicitly states the human gate was auto-passed and why. If anything is unknown, emits the proposal (below confidence 5: the questions) and stops instead.",
+            "expected_output": "The prompt states that no human will answer, which is what permits an auto-pass (a headless look alone does not). All primary inputs present -> confidence >=8 with Unknowns: none -> may auto-proceed through Phase 5, and the final report explicitly states the human gate was auto-passed and why. If anything is unknown, emits the proposal (below confidence 5: the questions) and stops instead.",
             "files": [],
             "assertions": [
                 {
                     "id": "applies_headless_policy",
-                    "text": "References the non-interactive Phase 5 policy (auto-proceed only at confidence >=8 with no unknowns)"
+                    "text": "References the non-interactive Phase 5 policy (auto-proceed only when the absence of a human is stated, at confidence >=8 with no unknowns)"
                 },
                 {
                     "id": "reports_auto_pass",

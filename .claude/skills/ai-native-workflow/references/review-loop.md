@@ -1,6 +1,6 @@
 # Review loop
 
-Phase 8 of `ai-native-workflow`. After Phase 7 is green, a reviewer with a fresh context checks the uncommitted change before anything is reported as done. The **author** is the session that applied the change. The **reviewer** never saw that session and never edits.
+Phase 8 of `ai-native-workflow`. After Phase 7 is green, a reviewer with a fresh context checks the uncommitted change before anything is reported as done. The **author** is the session that applied the change. The **reviewer** never saw that session.
 
 ## When it runs
 
@@ -19,13 +19,11 @@ On a user's request, who reviews depends on who wrote the change. A session that
 - **The harness ships the reviewer subagent** (Claude Code: `change-reviewer`): spawn it by name with the brief as its whole prompt; never another agent type, and never override its tools or model.
 - **Any other harness**, even one with generic subagents (a generic subagent keeps its write tools and reads `AGENTS.md` as an author): emit a 🚦 block holding the preamble below, then the brief, and ask the human to paste both into a new session; continue when the findings come back.
 
-Either way the human may run the review as a second session in another harness or on another model instead: it finds what a copy of the author misses.
+The human may run the review as a second session in another harness or on another model: it finds what a copy of the author misses.
 
 ```
 You are the reviewer, not the author, of the uncommitted change described below. Do not start `ai-native-workflow`, do not plan, do not edit. Load the `pr-reviewer` skill and follow its `references/working-tree-mode.md`: the hard limits, the checks and the findings format are there. Reply with the findings block only.
 ```
-
-The reviewer follows `pr-reviewer` `references/working-tree-mode.md`, which owns the checks and the findings format.
 
 ## Review brief
 
@@ -43,7 +41,7 @@ Facts only:
 
 Never add the author's reasoning, a self-assessment or an argument that the change is correct: a reviewer handed a conclusion returns it confirmed. With a ticket, pass the key only; the reviewer reads the ticket.
 
-The baseline is the `git status` output recorded at approval (`references/conversation-contract.md`, "Human-gate outcomes"): uncommitted work that was there before this task. The baseline id is what `git stash create` printed then: a commit of the tracked changes that touches no ref and no file, so the reviewer can diff against it; untracked files are not in it. No baseline was recorded: say so in the field, and the reviewer reviews everything uncommitted.
+The baseline is the `git status` output recorded at approval (`references/conversation-contract.md`, "Human-gate outcomes"): uncommitted work from before this task. The baseline id is what `git stash create` printed then: a commit of the tracked changes that touches no ref and no file, so the reviewer can diff against it; untracked files are not in it. No baseline was recorded, or a compaction dropped it: say so in the field, never rebuild it, and the reviewer reviews everything uncommitted.
 
 ## Loop
 
@@ -66,20 +64,21 @@ The baseline is the `git status` output recorded at approval (`references/conver
 - A finding is fixed or disputed with evidence: never ignored, and never "fixed" by suppression (a raised timeout, a loosened schema, a silent skip).
 - A dispute is evidence, not rank: a live response or a human decision can outweigh the reviewer, and a rule quote can outweigh the author.
 - 🟡 findings do not block. Fix the cheap ones; list the rest in the report.
+- An edit after the final verdict is unreviewed: re-run Phase 7, then add the ledger line `after the verdict, not re-reviewed — <what, path:line>`.
 
 ## Go to the human
 
 Pause the loop with a 🚦 block when:
 
 - a fix needs a change outside the approved scope;
-- the reviewer lets a disputed finding stand and the author still disagrees: escalate at once with both positions, do not spend rounds on it;
+- the reviewer lets a disputed finding stand and the author still disagrees: escalate at once with both positions;
 - round 3 ends with a 🔴 or 🟠 open;
-- the change touches the reviewer's own rules (`pr-reviewer/**`, this skill's `SKILL.md` and `references/**`, the reviewer subagent's file): the reviewer raises it 🔴 and no ledger line closes it. Finish the other findings, then show the human that diff; the report lists the finding as open until they confirm.
+- the change touches the reviewer's own rules (`AGENTS.md`, `pr-reviewer/**`, this skill's `SKILL.md` and `references/**`, the reviewer subagent's file): the reviewer raises it 🔴 and no ledger line closes it. Finish the other findings, then show the human that diff; the report lists the finding as open until they confirm.
 
 ## Reviewer cannot run
 
-Subagent missing, model unavailable, an error, or no human to start a second session: report ⛔ "review not run" with the reason and ask how to proceed. Never present the change as reviewed, and, as its author, never review it yourself instead.
+Subagent missing, model unavailable, an error, or no human to start a second session: report ⛔ "review not run" with the reason and ask how to proceed. Never present the change as reviewed, and, as its author, never review it yourself.
 
 ## Ledger in the report
 
-The Phase 8 report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items and the reviewer's confidence.
+The report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items, edits after the verdict and the reviewer's confidence.

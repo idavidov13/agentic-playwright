@@ -45,11 +45,13 @@ Every non-trivial task runs through these 8 phases in order. Owned by `ai-native
 | 7   | Verify            | Lint + run the affected tests. Red → load `debugging`.                                                                                                                            | Never suppress failures or bump timeouts.                                                          |
 | 8   | Review + report   | A fresh-context reviewer checks the uncommitted change; fix or dispute each finding. Then list files changed, lint and test status, the review ledger. **Ask before committing.** | Clean verdict, 3 rounds at most — see [The Review Loop](#the-review-loop). Commit only on request. |
 
-**Trivial work** (one-line fix, typo, single import) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
+**Trivial work** (one-line fix, typo, single import; never a changed rule) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
 
 ### The Confidence Gate
 
 Phase 4's proposal **must** carry a 1-10 confidence — the number gates whether the plan may be emitted at all. The thresholds and their required actions live in **one canonical place**: `ai-native-workflow` → "Procedure", step 4. Read them there; this document links to them rather than restating them.
+
+**Unattended runs.** A run with nobody to answer (CI, a script, `claude -p`) still stops at the proposal, unless it is told that no human will answer: in the prompt, or with `AGENTIC_NO_HUMAN=1` in the environment. Told so, the agent may pass its own gate only at confidence 8 or more with no unknowns; it says so in the report, still runs the review and never commits. The agent never infers this from how the session looks. The rule lives in `conversation-contract.md` of `ai-native-workflow`, "Human-gate outcomes".
 
 **Proposal block format:**
 
@@ -68,7 +70,7 @@ The 📋 is a reply marker. Each block of an agent's chat reply (question, propo
 
 ### The Review Loop
 
-Phase 8 hands the uncommitted change to a reviewer that never saw the author's session: the `change-reviewer` subagent in Claude Code, a second session you start in any other harness. The author sends a facts-only brief (task, approved scope, changed files, pre-existing changes, verify evidence, known deviations), answers every finding as fixed, disputed with evidence or deferred, and repeats until the verdict is clean, three rounds at most. A fix outside the approved scope, a standing dispute, a blocking finding still open after round 3 or a change to the reviewer's own rules comes to you. The reviewer never edits, never runs tests and never touches git state; when a spec changed it looks in `test-results/.last-run.json` for a contradiction of the reported test result. Direct-mode work is not reviewed.
+Phase 8 hands the uncommitted change to a reviewer that never saw the author's session: the `change-reviewer` subagent in Claude Code, a second session you start in any other harness. The author sends a facts-only brief (task, approved scope, changed files, pre-existing changes, verify evidence, known deviations), answers every finding as fixed, disputed with evidence or deferred, and repeats until the verdict is clean, three rounds at most. A fix outside the approved scope, a standing dispute, a blocking finding still open after round 3 or a change to the reviewer's own rules (`AGENTS.md` included) comes to you. An edit made after the final verdict is verified again and listed in the ledger as not re-reviewed. The reviewer never edits, never runs tests and never touches git state; when a spec changed it looks in `test-results/.last-run.json` for a contradiction of the reported test result. Direct-mode work is not reviewed.
 
 You can ask for the same review of uncommitted work at any time. A session that wrote any of it hands it off the same way and never reviews its own work; a session that wrote none of it is a fresh context already, so it reviews directly (through the subagent in Claude Code).
 
