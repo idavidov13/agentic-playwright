@@ -25,12 +25,12 @@
   plus the AI rules your assistant picks up automatically, from the very first prompt.
 </p>
 
-> **🎓 Live workshop: Orchestrating Agentic Test Automation with Playwright (Cohort 4)**
-> **Monday, 14 December 2026 · 8:30 AM – 12:00 PM EST (13:30 – 17:00 UTC) · Online, 3.5 hours · hosted by Packt**
+> **🎓 Live workshop: Designing Agentic Test Automation Systems with Playwright**
+> **Thursday, 4 February 2027 · 10:00 AM – 1:00 PM EST (15:00 – 18:00 UTC) · Online, 3 hours · hosted by Packt**
 >
-> I take you through the whole repo, layer by layer: the `AGENTS.md` Constitution your agent reads on every turn, the skills that load per file, and the hook that blocks XPath and hard waits before a file is written. Then we put it to work live: an API schema with tests from the contract, and page objects generated from `playwright-cli` exploration. You'll learn how to give the agent the right context and boundaries, review its output for drift, run the explore-before-generate workflow with its confidence gate, and tailor the Constitution and skills to your own application. Co-taught with Debbie O'Brien (Playwright Ambassador). The ticket includes the full recording and a certificate of completion.
+> The architect's half of a two-part training: Level 1 runs an existing agentic system, Level 2 designs one. I take you through five moves, each with theory and a live demo: a rule written into a constitution, a skill that teaches the craft, a gate that refuses the violation, an evaluation that proves the rule changed behaviour, and a memory that holds the lessons. The demos run in Agentic Playwright PRO, a private repository included with the ticket. It is for people who finished Level 1 or already run agents with written rules; it does not teach Playwright. The ticket includes the full recording and a certificate of completion.
 >
-> **40% off with code `ivan40` until 24 November 2026:** [**Reserve your seat →**](https://www.eventbrite.co.uk/e/orchestrating-agentic-test-automation-with-playwright-cohort-4-tickets-2004423143580?aff=IVANC4&discount=ivan40)
+> **Discount code `ivan40` is applied through this link:** [**Reserve your seat →**](https://www.eventbrite.co.uk/e/designing-agentic-test-automation-systems-with-playwright-tickets-2006486810062?aff=Ivan&discount=ivan40)
 
 <!-- scaffold:cut:end -->
 
