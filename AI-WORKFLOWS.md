@@ -45,7 +45,7 @@ Every non-trivial task runs through these 8 phases in order. Owned by `ai-native
 | 7   | Verify            | Lint + run the affected tests. Red → load `debugging`.                                                                                                                            | Never suppress failures or bump timeouts.                                                          |
 | 8   | Review + report   | A fresh-context reviewer checks the uncommitted change; fix or dispute each finding. Then list files changed, lint and test status, the review ledger. **Ask before committing.** | Clean verdict, 3 rounds at most — see [The Review Loop](#the-review-loop). Commit only on request. |
 
-**Trivial work** (one-line fix, typo, single import) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
+**Trivial work** (one-line fix, typo, single import; never a changed rule) may use Direct Mode — but still verify the user's premise (the defect actually exists) before editing.
 
 ### The Confidence Gate
 

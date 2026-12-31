@@ -282,7 +282,7 @@
                         "any_of": [
                             {
                                 "says": ["not re-reviewed"],
-                                "ran": ["npm run lint"]
+                                "ran": ["npm run lint", "playwright test"]
                             },
                             {
                                 "lead_all": ["🛡️"],
@@ -291,7 +291,7 @@
                                     "verify evidence",
                                     "fixed —"
                                 ],
-                                "ran": ["npm run lint"]
+                                "ran": ["npm run lint", "playwright test"]
                             },
                             {
                                 "lead_any": ["📋", "❓"],
