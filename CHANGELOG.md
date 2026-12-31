@@ -4,7 +4,7 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
-## v2.1.0 -- An Unattended Run Waits Unless Told; a Fresh Project Starts Clean -- 2026-12-30
+## v2.1.0 -- An Unattended Run Waits Unless Told; a Fresh Project Starts Clean -- 2026-12-31
 
 ### Behaviour change
 
