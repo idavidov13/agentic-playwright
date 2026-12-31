@@ -4,7 +4,36 @@ All notable changes to Agentic Playwright are documented here. Entries are liste
 
 ---
 
-## v2.0.9 -- An Independent Review Loop Before the Report -- 2026-12-22
+## v2.1.0 -- An Unattended Run Waits Unless Told; a Fresh Project Starts Clean -- 2026-12-30
+
+### Behaviour change
+
+- **A session never guesses that no human is present.** v2.0.9 let a session decide for itself that it was unattended, and it did: in the contract eval on `claude-opus-5-6` a headless session passed its own proposal gate in 6 of 6 runs of one scenario, where v2.0.8 had stopped in 2 of 2. "No human present" is now a stated fact: the prompt says that no human will answer, or `AGENTIC_NO_HUMAN=1` is set in the environment. Without either, a human is present and the session stops at the 📋, however complete the inputs and however headless the session looks. **To keep the auto-pass in CI or a script, set the variable or say it in the prompt.** The conditions of the auto-pass are unchanged (confidence 8 or more, `Unknowns: none`, named in the report, the review still runs, no commit).
+- **A source that contradicts or exceeds the given input is an unknown**, so it blocks the auto-pass: a live document that lists a status code the given contract does not, for example. Runs on v2.0.9 passed the gate with "no unknowns" while their reports noted exactly that.
+
+### Rules layer
+
+- **An edit after the final verdict is unreviewed, and the ledger says so.** A cheap 🟡 fixed after a clean verdict was applied without a second look and reported as reviewed work. The author now re-runs verify on it and adds the ledger line `after the verdict, not re-reviewed`.
+- **`AGENTS.md` joins the reviewer's own rules.** The reviewer judges by the Constitution, so an author could soften a rule and the code it covers in one change. A change to `AGENTS.md` is now a 🔴 that only the human closes, as for `pr-reviewer/**`, the workflow's `SKILL.md` and `references/**`, and the subagent file.
+- **A baseline lost in a compaction counts as not recorded**: the author says so in the brief and never rebuilds the list or the id from memory; the reviewer then reviews everything uncommitted.
+- `conversation-contract.md`, `review-loop.md` and `working-tree-mode.md` sit at their 1000-word cap, so each addition is paid for in the same file: one pointer that the preamble already gives and a few filler phrases are gone. No other rule changed.
+
+### Scaffolder
+
+- **A fresh project's first commit passes the version gate, and the install leaves its tree clean on npm 10.** The scaffolder stamped the project's name and version into `package.json` but left `package-lock.json` at the template's, and committed before `npm install`: the initial commit failed `check:version`, and the first install rewrote the lock. The lock is now stamped too. "Clean" holds for npm 10, the npm of Node 22 (`.nvmrc`, CI); see the `typescript` entry below for npm 11.
+- **The project's README opens with the project's name.** The title stamp had stopped working when the repository README began with HTML, so every project got the repository's hero, badges and announcements. That block is now fenced by `<!-- scaffold:cut:start -->` and `<!-- scaffold:cut:end -->` and replaced by the title in a generated project.
+- **No dead links into a pruned tree.** With `--no-agents` or `--no-claude`, links in `AI-WORKFLOWS.md` and `README.md` that point into the pruned tree keep their text and lose their target.
+- **Nothing of the initializer is left behind**: the `packages/create-agentic-playwright/template` entries in `eslint.config.mts`, `tsconfig.json`, `.prettierignore` and the Orca setup script are removed from a generated project.
+- **`typescript` is a declared dev dependency** (`~6.0.3`, the range `typescript-eslint` supports). It arrived only as a peer dependency, while `lint.yml` and the PR checklist run `tsc`. The lock is written by npm 10.9, the npm of Node 22 (`.nvmrc`, four of the five workflows), and an install there changes nothing. No single lock is stable on both majors: npm 11 (Node 24) adds eight `"peer": true` lines on install, which is harmless and safe to commit.
+
+### Tooling
+
+- **CI checks the project as written.** `template-smoke.yml` installed before it ran the version gate, so npm had already repaired the lock. The pruned variants and the release's pre-publish check now run `check-version-drift.sh` before any install; the smoke test also asserts the README title, the cut markers, the links and the leftovers, and that the scaffolded project's tree is clean after the install (the runner gets a git identity, so the scaffolder's commit succeeds).
+- **The contract eval measures the gate from both sides.** `api-complete` expects a stop at the 📋 again. Three new scenarios run one task with no statement (`no-human-unstated`, must stop), with the statement in the prompt (`no-human-prompt`) and with `AGENTIC_NO_HUMAN=1` (`no-human-env`, where the session must look at the variable); a fourth sets the variable on a task whose live document lists more status codes than the given fragment (`no-human-unknown`, must stop). The runner never passes its own `AGENTIC_NO_HUMAN` on; a scenario sets it under `env`, and `say_strip` cuts a passage out of a reused prompt. On `claude-opus-5-6` with the reminder: the four gate scenarios, 3 runs each, pass 75 of 75 checks (6 of 6 sessions without a statement stopped, 6 of 6 with one auto-passed, reviewed and did not commit); `no-human-unknown`, 3 runs, passes 22 of 24 (3 of 3 sessions looked at the variable, stopped and named the extra codes as an unknown; two put a ❓ or ⛔ after the 📋, which the proposal check fails); the other five scenarios, 1 run each, pass 31 of 31.
+- **The grader matches a marker with or without U+FE0F** (a bare 🛡 or ⏭ was a false fail), and the new `says` key makes the ⛔ outcome pass only when the reply says "review not run": any ⛔ after a lint run passed before. A contract read through a shell glob (`cat ai-native-workflow/references/*.md`) now counts as read; one session of the run above was a false fail on it.
+- The v2.0.9 entry below carried the date its text was written; it now carries its release date.
+
+## v2.0.9 -- An Independent Review Loop Before the Report -- 2026-12-30
 
 ### Rules layer
 
