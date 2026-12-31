@@ -1,6 +1,6 @@
 # Review loop
 
-Phase 8 of `ai-native-workflow`. After Phase 7 is green, a reviewer with a fresh context checks the uncommitted change before anything is reported as done. The **author** is the session that applied the change. The **reviewer** never saw that session and never edits.
+Phase 8 of `ai-native-workflow`. After Phase 7 is green, a reviewer with a fresh context checks the uncommitted change before anything is reported as done. The **author** is the session that applied the change. The **reviewer** never saw that session.
 
 ## When it runs
 
@@ -81,4 +81,4 @@ Subagent missing, model unavailable, an error, or no human to start a second ses
 
 ## Ledger in the report
 
-The Phase 8 report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items and the reviewer's confidence.
+The report carries the review as its own block, led by 🛡️: verdict, rounds used, findings per tier and how each ended (fixed, withdrawn, open), deferred 🟡 items, edits after the verdict and the reviewer's confidence.
