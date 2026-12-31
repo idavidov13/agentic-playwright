@@ -12,7 +12,7 @@ description: Use first on every non-trivial task and again for each new task in 
 - **Refuse placeholders.** Guessed selectors, unverified message strings, made-up enum values, secret-shaped strings and `TODO` skeletons are placeholders; re-explore or ask.
 - **Verify the premise before any edit.** Open the cited file and confirm the defect is there; a mismatch is reported, not fixed.
 - **This skill routes; the leaf skills own the rules.** Load one skill at a time, in the table's order; never restate or override a leaf skill's Critical block.
-- **No edit before Phase 4 and the human gate.** Direct mode (one-line fix, typo, single import) skips the phases: apply, then report.
+- **No edit before Phase 4 and the human gate.** Direct mode (one-line fix, typo, single import; never a changed rule) skips the phases: apply, then report.
 
 ## Procedure
 
